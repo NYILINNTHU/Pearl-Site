@@ -448,7 +448,7 @@
         'use strict';
 
         const AREA_SQFT = 1800;
-        const STORAGE_KEY = 'rc_house_boq_30x60_ztlarch_market_v7';
+        const STORAGE_KEY = 'rc_house_boq_30x60_ztlarch_market_v8';
         const ADMIN_PASSWORD = '2026';
 
         const SECTIONS = [
@@ -484,7 +484,7 @@
             { id: 'a_brick', section: 'sec_a', name: 'အုတ် (Bricks 9"x4.5"x3")', desc: 'အပြင်/အတွင်းနံရံနှင့် Plinth (အလေအလွင့် 5% အပါ)', unit: 'ချပ်', qty: 25000, price: 650 },
 
             { id: 'b1_fill', section: 'sec_b1', name: 'မြေဖို့ပစ္စည်း (Backfilling)', desc: 'ဂဝံမြေ / သဲမြေ (Plinth 2 ပေအတွက် ကျစ်အောင်သိပ်ရန်)', unit: 'ကျင်း', qty: 0, price: 35000 },
-            { id: 'b1_termite', section: 'sec_b1', name: 'ခြကာဆေး (Anti-Termite Soil Treatment)', desc: 'ဖောင်ဒေးရှင်းကျင်းနှင့် ကြမ်းခင်းအောက် လောင်းမီသုံးရန်', unit: 'လီတာ', qty: 0, price: 12000 },
+            { id: 'b1_termite', section: 'sec_b1', name: 'ခြကာဆေး (Anti-Termite Soil Treatment)', desc: 'ဖောင်ဒေးရှင်းကျင်းနှင့် ကြမ်းခင်းအောက် လောင်းမီသုံးရန်', unit: 'လီတာ', qty: 1, price: 1000000 },
             { id: 'b1_poly', section: 'sec_b1', name: 'ပလတ်စတစ်စ (Damp-Proof Polythene Sheet)', desc: 'ကြမ်းခင်းအောက် ရေငွေ့ကာရန် (1,800 sq.ft)', unit: 'လိပ်', qty: 0, price: 55000 },
             { id: 'b1_rebar16', section: 'sec_b1', name: 'သံချောင်း (Rebar 16mm)', desc: 'Footing, Column Main Bars & Ground Beam (ဈေးကွက်ပေါက်ဈေး)', unit: 'ကီလို', qty: 1800, price: 6500, rebarSize: '16mm' },
             { id: 'b1_rebar12', section: 'sec_b1', name: 'သံချောင်း (Rebar 12mm)', desc: 'Plinth Beam, Top Beam & Lintel (ဈေးကွက်ပေါက်ဈေး)', unit: 'ကီလို', qty: 2000, price: 5600, rebarSize: '12mm' },
@@ -496,14 +496,17 @@
             { id: 'b1_admix', section: 'sec_b1', name: 'ကွန်ကရစ်ရေစိမ့်ကာဆေးရည် (Waterproofing Admixture)', desc: 'စလက်ကွန်ကရစ်လောင်းချိန် ရောစပ်ရန်', unit: 'လီတာ', qty: 0, price: 18000 },
             { id: 'b1_septic', section: 'sec_b1', name: 'မိလ္လာကန် (Septic Tank 1,500–2,000L)', desc: 'PE/Fiberglass Tank + Excavation & Bedding Allowance', unit: 'လုံး', qty: 1, price: 1000000 },
             { id: 'b1_hatch', section: 'sec_b1', name: 'စလက်အမိုးတက်ပေါက်/လှေကား (Roof Hatch & Ladder)', desc: 'ရေတိုင်ကီပြုပြင်ရန် Parapet & Access Allowance', unit: 'စုံ', qty: 1, price: 1500000 },
+            { id: 'b1_well', section: 'sec_b1', name: 'အဝီစိတွင်း', desc: '', unit: 'ပေ', qty: 400, price: 13750 },
+            { id: 'b1_formwork', section: 'sec_b1', name: 'Form Work', desc: 'ကျောက်ပုံး၊ ကျောက်ခွက်', unit: 'Lot', qty: 1, price: 20000000 },
 
-            { id: 'b2_main', section: 'sec_b2', name: 'အဓိကဝင်ပေါက်တံခါး (4\'x7\')', desc: 'နှစ်ချပ်ဖွင့် + ကျည်းဘောင်', unit: 'စုံ', qty: 2, price: 3000000 },
+            { id: 'b2_main', section: 'sec_b2', name: 'အဓိကဝင်ပေါက်တံခါး (4\'x7\')', desc: 'နှစ်ချပ်ဖွင့် + ကျည်းဘောင်', unit: 'စုံ', qty: 2, price: 6000000 },
             { id: 'b2_room', section: 'sec_b2', name: 'အိပ်ခန်းတံခါး (3\'x7\')', desc: 'သစ်သား / WPC + ကျည်းဘောင်', unit: 'စုံ', qty: 7, price: 280000 },
             { id: 'b2_rear', section: 'sec_b2', name: 'မီးဖိုချောင်/နောက်ဖေးတံခါး (3\'x7\')', desc: 'Security / Wood Door', unit: 'စုံ', qty: 3, price: 1500000 },
             { id: 'b2_bath', section: 'sec_b2', name: 'ရေချိုးခန်း/အိမ်သာတံခါး (2\'-6"x6\'-6")', desc: 'PVC / uPVC / Aluminum', unit: 'စုံ', qty: 2, price: 750000 },
             { id: 'b2_win', section: 'sec_b2', name: 'ပြတင်းပေါက်များ (4\'x4\' / 5\'x4\')', desc: 'Aluminum/Wood/Glass + သံပန်း', unit: 'စုံ', qty: 9, price: 350000 },
             { id: 'b2_vent', section: 'sec_b2', name: 'လေဝင်လေထွက်ပေါက် (Vent)', desc: 'ရေချိုးခန်း/မီးဖိုချောင်', unit: 'စုံ', qty: 1, price: 350000 },
             { id: 'b2_hw', section: 'sec_b2', name: 'သော့၊ ပတ္တာ၊ ဂျက် (Ironmongery Lot)', desc: 'Main Lock, Room Locks, Hinges, Bolts', unit: 'Lot', qty: 1, price: 0 },
+            { id: 'b2_grille', section: 'sec_b2', name: 'သံပန်း', desc: 'GI', unit: 'ပေါက်', qty: 10, price: 280000 },
 
             { id: 'b3_ppr', section: 'sec_b3', name: 'ရေသန့်ပိုက် (PPR/PVC 1/2"–1")', desc: '13ft ချောင်းများ', unit: 'ချောင်း', qty: 18, price: 14000 },
             { id: 'b3_pvc2', section: 'sec_b3', name: 'ရေဆိုးပိုက် (PVC 2")', desc: 'ဘေစင်၊ ရေချိုးခန်း၊ မီးဖိုချောင်', unit: 'ချောင်း', qty: 10, price: 16000 },
@@ -533,6 +536,7 @@
             { id: 'b5_primer', section: 'sec_b5', name: 'အောက်ခံဆေး (Primer 5 Gal)', desc: 'Alkali Resistant Interior/Exterior', unit: 'ပုံး', qty: 3, price: 240000 },
             { id: 'b5_paint', section: 'sec_b5', name: 'အချောဆေး (Emulsion 5 Gal)', desc: 'အတွင်း 3 ပုံး + အပြင် Weather Shield 2 ပုံး', unit: 'ပုံး', qty: 5, price: 320000 },
             { id: 'b5_wp', section: 'sec_b5', name: 'စလက်ရေစိမ့်ကာဆေး (20L)', desc: '1,800 sq.ft (2–3 ထပ်သုတ်ရန်)', unit: 'ပုံး', qty: 3, price: 500000 },
+            { id: 'b5_ceiling', section: 'sec_b5', name: 'မျက်နှာကျက်', desc: 'ကျင်း', unit: 'ကျင်း', qty: 12, price: 850000 },
 
             { id: 'c_labor_civil', section: 'sec_c', name: 'Civil & Finishing လုပ်အားခ', desc: 'ပန်းရံ၊ သံချည်၊ လက်သမား၊ ဆေး၊ ကြွေပြား (1,800 sq.ft)', unit: 'sq.ft', qty: 1800, price: 30000 },
             { id: 'c_labor_mep', section: 'sec_c', name: 'MEP လုပ်အားခ (Plumbing & Electrical)', desc: 'ရေပိုက်ဆရာ + လျှပ်စစ်ဆရာ', unit: 'Lot', qty: 1, price: 12000000 },
