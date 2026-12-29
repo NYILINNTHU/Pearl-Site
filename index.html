@@ -12,21 +12,14 @@
     <style>
         body {
             font-family: 'Noto Sans Myanmar', 'Inter', system-ui, -apple-system, sans-serif;
-            -webkit-tap-highlight-color: transparent;
         }
-        .no-scrollbar::-webkit-scrollbar {
-            display: none;
-        }
-        .no-scrollbar {
-            -ms-overflow-style: none;
-            scrollbar-width: none;
-        }
-        .touch-scroll {
-            -webkit-overflow-scrolling: touch;
-        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        .touch-scroll { -webkit-overflow-scrolling: touch; }
         @media print {
             .no-print { display: none !important; }
             .print-only { display: block !important; }
+            .print-table-only { display: block !important; }
             body { background: #ffffff !important; }
             .shadow-sm, .shadow-md, .shadow-lg { box-shadow: none !important; }
         }
@@ -35,13 +28,13 @@
 </head>
 <body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col overflow-x-hidden">
 
-    <!-- Non-blocking Toast Notification -->
-    <div id="toast-container" class="fixed bottom-4 left-4 right-4 sm:left-auto sm:right-5 sm:bottom-5 z-50 flex flex-col gap-2 pointer-events-none no-print" aria-live="polite"></div>
+    <!-- Toast Notification -->
+    <div id="toast-container" class="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 pointer-events-none no-print" aria-live="polite"></div>
 
-    <!-- Header (ZTLARCH Branding) -->
+    <!-- Header -->
     <header class="bg-slate-900 text-white shadow-lg no-print">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-3 sm:py-4">
-            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 sm:gap-4 border-b border-slate-800 pb-3 sm:pb-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-b border-slate-800 pb-4">
                 <div class="flex items-start sm:items-center gap-3 sm:gap-4">
                     <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-gradient-to-br from-sky-500 to-blue-700 flex items-center justify-center font-extrabold text-lg sm:text-xl tracking-tight shadow-md shrink-0">
                         ZTL
@@ -49,38 +42,43 @@
                     <div class="min-w-0">
                         <div class="flex items-center gap-2 flex-wrap">
                             <span class="text-lg sm:text-2xl font-extrabold tracking-wide text-white">ZTLARCH</span>
-                            <span class="text-[11px] sm:text-xs px-2 sm:px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-medium">
+                            <span class="text-[11px] sm:text-xs px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 border border-sky-400/30 font-medium">
                                 ZTL Myanmar Company Limited
                             </span>
+                            <span id="firebase-status" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700 font-medium inline-flex items-center gap-1">
+                                <span id="firebase-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                                <span id="firebase-text">Connecting...</span>
+                            </span>
                         </div>
-                        <p class="text-[11px] sm:text-sm text-slate-300 mt-0.5 leading-snug">
+                        <p class="text-xs sm:text-sm text-slate-300 mt-0.5 leading-relaxed">
                             ၃၀' x ၆၀' (၁,၈၀၀ sq.ft) • ၁ ထပ် စလက် (RC Slab) အိမ် BOQ တွက်ချက်စနစ် • <span class="text-emerald-300 font-medium">ဈေးကွက်ပေါက်ဈေး</span>
                         </p>
                     </div>
                 </div>
 
+                <!-- Action Buttons (2-col on mobile, flex wrap on larger) -->
                 <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
-                    <button type="button" id="admin-toggle-btn" onclick="handleAdminButtonClick()" class="min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs sm:text-sm font-semibold border border-amber-500/40 transition flex items-center justify-center gap-1.5">
+                    <button type="button" id="admin-toggle-btn" onclick="handleAdminButton()" class="min-h-[40px] px-3 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
                         <i data-lucide="lock" class="w-4 h-4 shrink-0"></i>
-                        <span>Admin</span>
+                        <span id="admin-btn-label">Admin</span>
                     </button>
-                    <button type="button" onclick="openAddModal()" class="min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                    <button type="button" onclick="openAddModal()" class="min-h-[40px] px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
                         <i data-lucide="plus-circle" class="w-4 h-4 shrink-0"></i>
-                        <span>ပစ္စည်းထပ်ထည့်ရန်</span>
+                        <span>ပစ္စည်းထပ်ထည့်</span>
                     </button>
-                    <button type="button" onclick="saveData(true)" class="min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium border border-slate-700 transition flex items-center justify-center gap-1.5">
+                    <button type="button" onclick="saveData(true)" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium border border-slate-700 transition flex items-center justify-center gap-1.5">
                         <i data-lucide="save" class="w-4 h-4 shrink-0"></i>
                         <span>သိမ်းမည်</span>
                     </button>
-                    <button type="button" onclick="exportCSV()" class="min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                    <button type="button" onclick="exportCSV()" class="min-h-[40px] px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
                         <i data-lucide="file-spreadsheet" class="w-4 h-4 shrink-0"></i>
                         <span>Excel (CSV)</span>
                     </button>
-                    <button type="button" onclick="window.print()" class="min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium border border-slate-700 transition flex items-center justify-center gap-1.5">
+                    <button type="button" onclick="window.print()" class="min-h-[40px] px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs sm:text-sm font-medium border border-slate-700 transition flex items-center justify-center gap-1.5">
                         <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
                         <span>Print / PDF</span>
                     </button>
-                    <button type="button" onclick="openResetModal()" class="min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 text-xs sm:text-sm font-medium border border-rose-800/60 transition flex items-center justify-center gap-1.5">
+                    <button type="button" onclick="openResetModal()" class="min-h-[40px] px-3 py-2 rounded-xl bg-rose-950/70 hover:bg-rose-900 text-rose-200 text-xs sm:text-sm font-medium border border-rose-800/60 transition flex items-center justify-center gap-1.5">
                         <i data-lucide="rotate-ccw" class="w-4 h-4 shrink-0"></i>
                         <span>Reset</span>
                     </button>
@@ -88,7 +86,7 @@
             </div>
 
             <!-- Navigation Tabs -->
-            <nav class="flex gap-1 sm:gap-2 pt-2 sm:pt-3 overflow-x-auto no-scrollbar touch-scroll" aria-label="Tabs">
+            <nav class="flex gap-1 sm:gap-2 pt-3 overflow-x-auto no-scrollbar touch-scroll" aria-label="Tabs">
                 <button type="button" id="main-tab-boq" onclick="switchMainTab('boq')" class="min-h-[40px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-blue-500 text-blue-400 whitespace-nowrap transition shrink-0">
                     BOQ ခန့်မှန်းတွက်ချက်မှု
                 </button>
@@ -102,15 +100,15 @@
         </div>
     </header>
 
-    <!-- Admin Mode Active Banner -->
-    <div id="admin-banner" class="hidden bg-amber-50 border-b border-amber-200 no-print">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm">
-            <div class="flex items-center gap-2 text-amber-900 font-medium">
-                <i data-lucide="shield-check" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                <span><strong>Admin Mode Active</strong> — ဈေးကွက်ပေါက်ဈေးများကို တိုက်ရိုက်ပြင်ဆင်ခြင်း၊ အသစ်ထည့်ခြင်းနှင့် ဖျက်ခြင်းများ ပြုလုပ်နိုင်ပါသည်။</span>
+    <!-- Admin Active Banner -->
+    <div id="admin-banner" class="hidden bg-amber-500 text-slate-950 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm font-semibold">
+            <div class="flex items-center gap-2">
+                <i data-lucide="shield-check" class="w-4 h-4 shrink-0"></i>
+                <span>Admin Mode ဖွင့်ထားပါသည် — ဈေးကွက်ပေါက်ဈေးများကို တိုက်ရိုက်ပြင်ဆင်/ထပ်ထည့်/ဖျက်နိုင်ပါသည်။ (Firebase Cloud တွင် အလိုအလျောက် သိမ်းဆည်းပါသည်)</span>
             </div>
-            <button type="button" onclick="logoutAdmin()" class="self-start sm:self-auto px-3 py-1 rounded-lg bg-amber-200/70 hover:bg-amber-300 text-amber-950 font-semibold text-xs transition">
-                Admin မှထွက်မည်
+            <button type="button" onclick="logoutAdmin()" class="self-start sm:self-auto px-3 py-1 rounded-lg bg-slate-900 text-white text-xs hover:bg-slate-800 transition">
+                Admin ပိတ်မည်
             </button>
         </div>
     </div>
@@ -135,264 +133,151 @@
         <!-- KPI Summary Cards -->
         <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4 mb-5 sm:mb-6">
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
-                <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-amber-700">ပိုင်ရှင်ပံ့ပိုးပစ္စည်း (အပိုင်း က)</p>
-                <p id="summary-owner" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1 sm:mt-1.5">0 ks</p>
-                <p class="text-[11px] sm:text-xs text-slate-500 mt-1">အုတ်၊ သဲ၊ ကျောက်၊ ဘိလပ်မြေ</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-amber-700">ပိုင်ရှင်ပံ့ပိုးပစ္စည်း (အပိုင်း က)</p>
+                <p id="summary-owner" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0 ks</p>
+                <p class="text-xs text-slate-500 mt-1">အုတ်၊ သဲ၊ ကျောက်၊ ဘိလပ်မြေ</p>
             </div>
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
-                <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-blue-700">ကျန်ရှိပစ္စည်းနှင့် လက်ခ (ခ + ဂ)</p>
-                <p id="summary-remaining" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1 sm:mt-1.5">0 ks</p>
-                <p class="text-[11px] sm:text-xs text-slate-500 mt-1">သံချောင်း၊ MEP၊ Finishing၊ လုပ်အားခ</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-blue-700">ကျန်ရှိပစ္စည်းနှင့် လက်ခ (ခ + ဂ)</p>
+                <p id="summary-remaining" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0 ks</p>
+                <p class="text-xs text-slate-500 mt-1">သံချောင်း၊ MEP၊ Finishing၊ လုပ်အားခ</p>
             </div>
             <div class="bg-slate-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-800">
-                <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-sky-300">စုစုပေါင်း ခန့်မှန်းကုန်ကျစရိတ်</p>
-                <p id="summary-grand" class="text-lg sm:text-2xl font-extrabold text-white mt-1 sm:mt-1.5">0 ks</p>
-                <p class="text-[11px] sm:text-xs text-slate-300 mt-1">အပိုင်း (က) + (ခ) + (ဂ)</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-sky-300">စုစုပေါင်း ခန့်မှန်းကုန်ကျစရိတ်</p>
+                <p id="summary-grand" class="text-xl sm:text-2xl font-extrabold text-white mt-1">0 ks</p>
+                <p class="text-xs text-slate-300 mt-1">အပိုင်း (က) + (ခ) + (ဂ)</p>
             </div>
             <div class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200">
-                <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-emerald-700">၁ စတုရန်းပေ ကုန်ကျစရိတ်</p>
-                <p id="summary-sqft" class="text-lg sm:text-2xl font-extrabold text-slate-900 mt-1 sm:mt-1.5">0 ks</p>
-                <p class="text-[11px] sm:text-xs text-slate-500 mt-1">အခြေခံ ၁,၈၀၀ sq.ft</p>
+                <p class="text-xs font-semibold uppercase tracking-wider text-emerald-700">၁ စတုရန်းပေ ကုန်ကျစရိတ်</p>
+                <p id="summary-sqft" class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">0 ks</p>
+                <p class="text-xs text-slate-500 mt-1">အခြေခံ ၁,၈၀၀ sq.ft</p>
             </div>
         </section>
 
         <!-- View 1: BOQ -->
         <section id="view-boq" class="space-y-4 sm:space-y-6">
-            <!-- Controls Bar -->
-            <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 no-print">
-                <div class="flex flex-nowrap sm:flex-wrap items-center gap-2 overflow-x-auto no-scrollbar touch-scroll pb-0.5 sm:pb-0" id="section-filter-bar">
-                    <button type="button" data-filter="all" onclick="setSectionFilter('all')" class="filter-btn min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition whitespace-nowrap shrink-0">အားလုံး</button>
-                    <button type="button" data-filter="sec_a" onclick="setSectionFilter('sec_a')" class="filter-btn min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap shrink-0">အပိုင်း (က)</button>
-                    <button type="button" data-filter="sec_b" onclick="setSectionFilter('sec_b')" class="filter-btn min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap shrink-0">အပိုင်း (ခ)</button>
-                    <button type="button" data-filter="sec_c" onclick="setSectionFilter('sec_c')" class="filter-btn min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap shrink-0">အပိုင်း (ဂ)</button>
+            <div class="bg-white rounded-2xl p-3.5 sm:p-4 shadow-sm border border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3 sm:gap-4 no-print">
+                <div class="flex items-center gap-2 overflow-x-auto no-scrollbar touch-scroll pb-0.5" id="section-filter-bar">
+                    <button type="button" data-filter="all" onclick="setSectionFilter('all')" class="filter-btn min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white whitespace-nowrap shrink-0 transition">အားလုံး</button>
+                    <button type="button" data-filter="sec_a" onclick="setSectionFilter('sec_a')" class="filter-btn min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap shrink-0 transition">အပိုင်း (က)</button>
+                    <button type="button" data-filter="sec_b" onclick="setSectionFilter('sec_b')" class="filter-btn min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap shrink-0 transition">အပိုင်း (ခ)</button>
+                    <button type="button" data-filter="sec_c" onclick="setSectionFilter('sec_c')" class="filter-btn min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap shrink-0 transition">အပိုင်း (ဂ)</button>
                 </div>
 
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
-                    <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2">
-                        <label for="rebar-grade-select" class="text-xs font-semibold text-slate-600 whitespace-nowrap">သံချောင်းအမျိုးအစား:</label>
-                        <select id="rebar-grade-select" onchange="applyRebarGrade(this.value)" class="min-h-[40px] w-full sm:w-auto px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                            <option value="hrb400_promo">HRB 400 Promotion (ဈေးကွက်ပေါက်ဈေး)</option>
-                            <option value="hrb400_normal">HRB 400 Normal (ဈေးကွက်ပေါက်ဈေး)</option>
-                            <option value="hrb500_promo">HRB 500 Promotion (ဈေးကွက်ပေါက်ဈေး)</option>
-                            <option value="hrb500_normal">HRB 500 Normal (ဈေးကွက်ပေါက်ဈေး)</option>
+                    <div class="flex items-center gap-2">
+                        <label for="rebar-grade-select" class="text-xs font-semibold text-slate-600 whitespace-nowrap shrink-0">သံချောင်း:</label>
+                        <select id="rebar-grade-select" onchange="applyRebarGrade(this.value)" class="w-full sm:w-auto min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <option value="hrb400_promo">HRB 400 Promotion</option>
+                            <option value="hrb400_normal">HRB 400 Normal</option>
+                            <option value="hrb500_promo">HRB 500 Promotion</option>
+                            <option value="hrb500_normal">HRB 500 Normal</option>
                         </select>
                     </div>
-                    <input type="search" id="boq-search" oninput="renderTable()" placeholder="ပစ္စည်းရှာရန်..." class="min-h-[40px] w-full sm:w-56 px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="search" id="boq-search" oninput="renderTable()" placeholder="ပစ္စည်းရှာရန်..." class="min-h-[40px] px-3.5 py-1.5 rounded-xl border border-slate-300 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
             </div>
 
-            <!-- Dynamic BOQ Sections Container -->
             <div id="boq-sections-container" class="space-y-4 sm:space-y-6"></div>
         </section>
 
         <!-- View 2: Rebar Market Prices -->
         <section id="view-slsteel" class="hidden space-y-4">
-            <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-sm sm:text-base font-bold text-slate-900">သံချောင်း ဈေးကွက်ပေါက်ဈေး (Deformed Bar Reference)</h2>
+                    <h2 class="text-base font-bold text-slate-900">သံချောင်း ဈေးကွက်ပေါက်ဈေး (Deformed Bar Reference)</h2>
                     <p class="text-xs text-slate-500">ဈေးကွက်ပေါက်ဈေးအလိုက် 1 Ton နှုန်းထားများကို BOQ ထဲသို့ တိုက်ရိုက်ထည့်သွင်းနိုင်ပါသည်။</p>
                 </div>
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <button type="button" id="admin-add-rebar-btn" onclick="openAddRebarModal()" class="hidden min-h-[40px] px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>+ သံချောင်းဈေးနှုန်း အသစ်ထည့်ရန်</span>
+                    <button type="button" id="btn-add-rebar" onclick="openRebarModal()" class="hidden min-h-[40px] px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>သံချောင်း Size ထပ်ထည့်</span>
                     </button>
-                    <input type="search" id="slsteel-search" oninput="renderSLSteel()" placeholder="Size ရှာရန် (ဥပမာ 12mm, 16mm)..." class="min-h-[40px] w-full sm:w-56 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="search" id="slsteel-search" oninput="renderSLSteel()" placeholder="Size ရှာရန် (ဥပမာ 12mm)..." class="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
             </div>
             <div id="slsteel-container" class="space-y-4"></div>
         </section>
 
-        <!-- View 3: Hardware & Steel Catalog -->
+        <!-- View 3: Hardware & Steel Catalog + Cement Brands -->
         <section id="view-catalog" class="hidden space-y-4">
-            <div class="bg-white rounded-2xl p-3 sm:p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                    <h2 class="text-sm sm:text-base font-bold text-slate-900">သံထည်နှင့် အခြားပစ္စည်း ဈေးကွက်ပေါက်ဈေး</h2>
+                    <h2 class="text-base font-bold text-slate-900">သံထည်နှင့် အခြားပစ္စည်း ဈေးကွက်ပေါက်ဈေး</h2>
                     <p class="text-xs text-slate-500">C-Channel၊ GI Hollow၊ Decking Sheet၊ 4Angle သွပ်၊ ဘိလပ်မြေ ဈေးကွက်ပေါက်ဈေးများ။</p>
                 </div>
                 <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
-                    <button type="button" id="admin-add-catalog-btn" onclick="openAddCatalogModal()" class="hidden min-h-[40px] px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 whitespace-nowrap">
-                        <i data-lucide="plus-circle" class="w-4 h-4"></i>
-                        <span>+ ပစ္စည်းဈေးနှုန်း အသစ်ထည့်ရန်</span>
+                    <button type="button" id="btn-add-catalog" onclick="openCatalogModal()" class="hidden min-h-[40px] px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5">
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>ပစ္စည်းအသစ် ထပ်ထည့်</span>
                     </button>
-                    <input type="search" id="catalog-search" oninput="renderCatalog()" placeholder="ပစ္စည်းအမည် ရှာရန်..." class="min-h-[40px] w-full sm:w-56 px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                    <input type="search" id="catalog-search" oninput="renderCatalog()" placeholder="ပစ္စည်းအမည် ရှာရန်..." class="min-h-[40px] px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                 </div>
             </div>
 
-            <!-- Admin Cement Brands Market Price Card -->
-            <div id="admin-cement-card" class="hidden bg-white rounded-2xl shadow-sm border border-amber-200 overflow-hidden">
-                <div class="px-4 sm:px-5 py-3.5 bg-amber-50 border-b border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="package" class="w-4 h-4 text-amber-700 shrink-0"></i>
-                        <h3 class="text-sm font-bold text-amber-950">ဘိလပ်မြေ ဈေးကွက်ပေါက်ဈေး (Cement Brands - Admin)</h3>
-                    </div>
-                    <span class="text-xs text-amber-800">ပြင်ဆင်မှုများ BOQ ဘိလပ်မြေ dropdown သို့ အလိုအလျောက်ရောက်ရှိပါမည်</span>
+            <!-- Cement Brands Card (visible in Admin Mode or always for reference) -->
+            <div id="cement-admin-card" class="hidden bg-white rounded-2xl shadow-sm border border-amber-200 overflow-hidden">
+                <div class="px-4 sm:px-5 py-3 bg-amber-50 border-b border-amber-200 flex items-center justify-between gap-2">
+                    <div class="font-bold text-amber-900 text-sm">ဘိလပ်မြေ ဈေးကွက်ပေါက်ဈေး (Admin စီမံခန့်ခွဲရန်)</div>
+                    <button type="button" onclick="openCementModal()" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition">+ Brand ထပ်ထည့်</button>
                 </div>
-                <div id="admin-cement-list" class="divide-y divide-slate-100"></div>
-                <form onsubmit="handleAddCementBrand(event)" class="p-3 sm:p-4 bg-slate-50 border-t border-slate-200 flex flex-col sm:flex-row gap-2">
-                    <input type="text" id="new-cement-name" required placeholder="ဘိလပ်မြေအမည် အသစ် (ဥပမာ - Tiger)" class="min-h-[40px] flex-1 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <input type="number" id="new-cement-price" required min="0" step="any" placeholder="တစ်အိတ်ဈေး (ks)" class="min-h-[40px] sm:w-44 px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <button type="submit" class="min-h-[40px] px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold transition whitespace-nowrap">
-                        + အသစ်ထည့်မည်
-                    </button>
-                </form>
+                <div id="cement-admin-list" class="divide-y divide-slate-100"></div>
             </div>
 
             <div id="catalog-container" class="space-y-4"></div>
         </section>
     </main>
 
-    <!-- Footer (ZTL Myanmar Company Limited) -->
-    <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-8 sm:mt-10">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 sm:py-6 flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 text-xs sm:text-sm">
+    <!-- Footer -->
+    <footer class="bg-slate-900 text-slate-300 border-t border-slate-800 mt-10">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs sm:text-sm">
             <div>
                 <p class="font-bold text-white">ZTL Myanmar Company Limited (ZTLARCH)</p>
-                <p class="text-slate-400 mt-0.5 leading-relaxed">4th Street, No-58, 1st Ward, Lanmadaw Township, Yangon Region, Myanmar</p>
+                <p class="text-slate-400 mt-0.5">4th Street, No-58, 1st Ward, Lanmadaw Township, Yangon Region, Myanmar</p>
             </div>
-            <div class="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-4 text-slate-300">
-                <span>Phone: <a href="tel:09782020782" class="font-bold text-white hover:text-sky-300 transition">09782020782</a></span>
-                <span>Email: <a href="mailto:ztlmyanmar@gmail.com" class="font-bold text-white hover:text-sky-300 transition">ztlmyanmar@gmail.com</a></span>
+            <div class="flex flex-wrap items-center gap-4 text-slate-300">
+                <span>Phone: <strong class="text-white">09782020782</strong></span>
+                <span>Email: <strong class="text-white">ztlmyanmar@gmail.com</strong></span>
             </div>
         </div>
     </footer>
 
     <!-- Admin Password Modal -->
-    <div id="admin-login-modal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center p-3 sm:p-4 z-50 no-print">
+    <div id="admin-modal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center p-4 z-50 no-print">
         <div class="bg-white rounded-2xl max-w-sm w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4">
             <div class="flex items-center justify-between">
-                <div class="flex items-center gap-2">
-                    <div class="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center">
-                        <i data-lucide="lock" class="w-5 h-5"></i>
-                    </div>
-                    <h3 class="text-lg font-bold text-slate-900">Admin ဝင်ရောက်ရန်</h3>
-                </div>
-                <button type="button" onclick="closeAdminLoginModal()" class="text-slate-400 hover:text-slate-700">
+                <h3 class="text-lg font-bold text-slate-900">Admin ဝင်ရောက်ရန်</h3>
+                <button type="button" onclick="closeModal('admin-modal')" class="text-slate-400 hover:text-slate-700">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
-            <p class="text-xs text-slate-600">ဈေးကွက်ပေါက်ဈေးများကို manual ပြင်ဆင်/ထည့်သွင်းရန် Admin Password ထည့်ပါ။</p>
-            <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+            <form onsubmit="submitAdminLogin(event)" class="space-y-3">
                 <div>
-                    <label for="admin-password-input" class="block text-xs font-semibold text-slate-600 mb-1">Admin Password</label>
-                    <input type="password" id="admin-password-input" required placeholder="Password ထည့်ပါ" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
-                    <p id="admin-login-error" class="hidden text-xs text-rose-600 font-medium mt-1.5">Password မှားယွင်းနေပါသည်။ ပြန်လည်ကြိုးစားပါ။</p>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Admin Password</label>
+                    <input type="password" id="admin-password-input" required placeholder="Password ရိုက်ထည့်ပါ" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
                 </div>
+                <p id="admin-error" class="hidden text-xs text-rose-600 font-medium">Password မှားယွင်းနေပါသည်။ ပြန်လည်ကြိုးစားပါ။</p>
                 <div class="flex justify-end gap-2 pt-1">
-                    <button type="button" onclick="closeAdminLoginModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">မလုပ်တော့ပါ</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold">ဝင်မည်</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Add Rebar Market Price Modal (Admin) -->
-    <div id="add-rebar-modal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center p-3 sm:p-4 z-50 no-print">
-        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 class="text-lg font-bold text-slate-900">သံချောင်းဈေးနှုန်း အသစ်ထည့်ရန် (Admin)</h3>
-                <button type="button" onclick="closeAddRebarModal()" class="text-slate-400 hover:text-slate-700">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <form onsubmit="handleAddRebarSubmit(event)" class="space-y-3">
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Grade အမျိုးအစား</label>
-                    <select id="new-rebar-grade" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                        <option value="0">HRB 400 — 100% Original Deformed Bar</option>
-                        <option value="1">HRB 500 — 100% Original Deformed Bar</option>
-                    </select>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Size</label>
-                        <input type="text" id="new-rebar-size" required placeholder="ဥပမာ 28 mm" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Wt/Bar</label>
-                        <input type="text" id="new-rebar-wt" required placeholder="ဥပမာ 48 kg" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Bars/Ton</label>
-                        <input type="number" id="new-rebar-bars" required min="1" step="1" placeholder="ဥပမာ 18" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                    </div>
-                </div>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Normal Price (1 Ton - ks)</label>
-                        <input type="number" id="new-rebar-normal" required min="0" step="any" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">Promo Price (1 Ton - ks)</label>
-                        <input type="number" id="new-rebar-promo" required min="0" step="any" placeholder="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeAddRebarModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">မလုပ်တော့ပါ</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold">ထည့်သွင်းမည်</button>
-                </div>
-            </form>
-        </div>
-    </div>
-
-    <!-- Add / Edit Catalog Item Modal (Admin) -->
-    <div id="catalog-item-modal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center p-3 sm:p-4 z-50 no-print">
-        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4">
-            <div class="flex items-center justify-between">
-                <h3 id="catalog-modal-title" class="text-lg font-bold text-slate-900">ပစ္စည်းဈေးနှုန်း အသစ်ထည့်ရန် (Admin)</h3>
-                <button type="button" onclick="closeCatalogModal()" class="text-slate-400 hover:text-slate-700">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            <form onsubmit="handleCatalogModalSubmit(event)" class="space-y-3">
-                <input type="hidden" id="edit-cat-idx" value="">
-                <input type="hidden" id="edit-item-idx" value="">
-                <div id="cat-select-wrapper">
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">အမျိုးအစား (Category)</label>
-                    <select id="new-cat-select" onchange="toggleNewCategoryInput(this.value)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm"></select>
-                </div>
-                <div id="new-cat-name-wrapper" class="hidden">
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Category အမည်အသစ်</label>
-                    <input type="text" id="new-cat-name" placeholder="ဥပမာ - အမိုးနှင့် သံပန်းပစ္စည်းများ" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ပစ္စည်းအမည်</label>
-                    <input type="text" id="cat-item-name" required placeholder="ဥပမာ - GI Hollow 3&quot;x3&quot;" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                </div>
-                <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ဖော်ပြချက်</label>
-                    <input type="text" id="cat-item-desc" placeholder="ဥပမာ - ဟော်လိုပိုက် 1.5mm" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                </div>
-                <div class="grid grid-cols-2 gap-3">
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">ယူနစ်</label>
-                        <input type="text" id="cat-item-unit" required value="ချောင်း" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">ဈေးကွက်ပေါက်ဈေး (ks)</label>
-                        <input type="number" id="cat-item-price" required min="0" step="any" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
-                    </div>
-                </div>
-                <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeCatalogModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">မလုပ်တော့ပါ</button>
-                    <button type="submit" id="catalog-modal-submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold">သိမ်းမည်</button>
+                    <button type="button" onclick="closeModal('admin-modal')" class="min-h-[40px] px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">မလုပ်တော့ပါ</button>
+                    <button type="submit" class="min-h-[40px] px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold">ဝင်ရောက်မည်</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- Add Custom BOQ Item Modal -->
-    <div id="add-modal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center p-3 sm:p-4 z-50 no-print">
+    <div id="add-modal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center p-4 z-50 no-print">
         <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4">
             <div class="flex items-center justify-between">
                 <h3 class="text-lg font-bold text-slate-900">BOQ ပစ္စည်းအသစ် ထည့်ရန်</h3>
-                <button type="button" onclick="closeAddModal()" class="text-slate-400 hover:text-slate-700">
+                <button type="button" onclick="closeModal('add-modal')" class="text-slate-400 hover:text-slate-700">
                     <i data-lucide="x" class="w-5 h-5"></i>
                 </button>
             </div>
             <form id="add-item-form" onsubmit="handleAddItemSubmit(event)" class="space-y-3">
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">အပိုင်း (Section)</label>
-                    <select id="new-item-section" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <select id="new-item-section" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
                         <option value="sec_a">အပိုင်း (က) - ပိုင်ရှင်ပံ့ပိုးပစ္စည်း</option>
                         <option value="sec_b1">အပိုင်း (ခ-၁) - ကိုယ်ထည်/ဖောင်ဒေးရှင်း</option>
                         <option value="sec_b2">အပိုင်း (ခ-၂) - တံခါး/ပြတင်းပေါက်</option>
@@ -404,42 +289,160 @@
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">ပစ္စည်းအမည်</label>
-                    <input type="text" id="new-item-name" required placeholder="ဥပမာ - ကျွန်းတံခါးရွက်" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="text" id="new-item-name" required placeholder="ဥပမာ - ကျွန်းတံခါးရွက်" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">အသေးစိတ် ဖော်ပြချက်</label>
-                    <input type="text" id="new-item-desc" placeholder="စံနှုန်း သို့မဟုတ် မှတ်ချက်" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <input type="text" id="new-item-desc" placeholder="စံနှုန်း သို့မဟုတ် မှတ်ချက်" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
-                <div class="grid grid-cols-3 gap-3">
+                <div class="grid grid-cols-3 gap-2 sm:gap-3">
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">ယူနစ်</label>
-                        <input type="text" id="new-item-unit" required value="ခု" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <input type="text" id="new-item-unit" required value="ခု" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
                     </div>
                     <div>
                         <label class="block text-xs font-semibold text-slate-600 mb-1">အရေအတွက်</label>
-                        <input type="number" id="new-item-qty" required min="0" step="any" value="1" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <input type="number" id="new-item-qty" required min="0" step="any" value="1" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
                     </div>
                     <div>
-                        <label class="block text-xs font-semibold text-slate-600 mb-1">တစ်ယူနစ်ဈေး (ks)</label>
-                        <input type="number" id="new-item-price" required min="0" step="any" value="0" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ဈေးနှုန်း (ks)</label>
+                        <input type="number" id="new-item-price" required min="0" step="any" value="0" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
                     </div>
                 </div>
                 <div class="flex justify-end gap-2 pt-2">
-                    <button type="button" onclick="closeAddModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">မလုပ်တော့ပါ</button>
-                    <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold">ထည့်သွင်းမည်</button>
+                    <button type="button" onclick="closeModal('add-modal')" class="min-h-[40px] px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">မလုပ်တော့ပါ</button>
+                    <button type="submit" class="min-h-[40px] px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-sm font-semibold">ထည့်သွင်းမည်</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Rebar Size Modal (Admin) -->
+    <div id="rebar-modal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center p-4 z-50 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900">သံချောင်း Size အသစ် ထည့်ရန်</h3>
+                <button type="button" onclick="closeModal('rebar-modal')" class="text-slate-400 hover:text-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitRebarAdd(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Grade အမျိုးအစား</label>
+                    <select id="rebar-add-group" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                        <option value="0">HRB 400</option>
+                        <option value="1">HRB 500</option>
+                    </select>
+                </div>
+                <div class="grid grid-cols-3 gap-2">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Size</label>
+                        <input type="text" id="rebar-add-size" required placeholder="25 mm" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Wt/Bar</label>
+                        <input type="text" id="rebar-add-wt" placeholder="45 kg" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Bars/Ton</label>
+                        <input type="number" id="rebar-add-bars" min="0" value="20" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Normal (1T ks)</label>
+                        <input type="number" id="rebar-add-normal" required min="0" value="6000000" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Promo (1T ks)</label>
+                        <input type="number" id="rebar-add-promo" required min="0" value="5850000" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('rebar-modal')" class="min-h-[40px] px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium">မလုပ်တော့ပါ</button>
+                    <button type="submit" class="min-h-[40px] px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold">ထည့်သွင်းမည်</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add/Edit Catalog Item Modal (Admin) -->
+    <div id="catalog-modal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center p-4 z-50 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 id="catalog-modal-title" class="text-lg font-bold text-slate-900">ဈေးကွက်ပေါက်ဈေး ပစ္စည်းအသစ်</h3>
+                <button type="button" onclick="closeModal('catalog-modal')" class="text-slate-400 hover:text-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitCatalogForm(event)" class="space-y-3">
+                <input type="hidden" id="cat-edit-gidx" value="-1">
+                <input type="hidden" id="cat-edit-iidx" value="-1">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">အုပ်စု (Category)</label>
+                    <input type="text" id="cat-input-category" list="cat-list" required placeholder="ဥပမာ - C-Channel" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    <datalist id="cat-list"></datalist>
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ပစ္စည်းအမည်</label>
+                    <input type="text" id="cat-input-name" required class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">အသေးစိတ်</label>
+                    <input type="text" id="cat-input-desc" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ယူနစ်</label>
+                        <input type="text" id="cat-input-unit" required value="ချောင်း" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">ဈေးနှုန်း (ks)</label>
+                        <input type="number" id="cat-input-price" required min="0" value="0" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('catalog-modal')" class="min-h-[40px] px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium">မလုပ်တော့ပါ</button>
+                    <button type="submit" class="min-h-[40px] px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold">သိမ်းမည်</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Cement Brand Modal (Admin) -->
+    <div id="cement-modal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center p-4 z-50 no-print">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-lg font-bold text-slate-900">ဘိလပ်မြေ Brand ထပ်ထည့်ရန်</h3>
+                <button type="button" onclick="closeModal('cement-modal')" class="text-slate-400 hover:text-slate-700">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <form onsubmit="submitCementAdd(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Brand အမည်</label>
+                    <input type="text" id="cement-add-name" required placeholder="ဥပမာ - Eagle" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">၁ အိတ်ဈေး (ks)</label>
+                    <input type="number" id="cement-add-price" required min="0" value="16000" class="w-full min-h-[42px] px-3 py-2 rounded-xl border border-slate-300 text-sm">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" onclick="closeModal('cement-modal')" class="min-h-[40px] px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium">မလုပ်တော့ပါ</button>
+                    <button type="submit" class="min-h-[40px] px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-sm font-semibold">ထည့်သွင်းမည်</button>
                 </div>
             </form>
         </div>
     </div>
 
     <!-- Reset Confirmation Modal -->
-    <div id="reset-modal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center p-3 sm:p-4 z-50 no-print">
-        <div class="bg-white rounded-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4">
+    <div id="reset-modal" class="fixed inset-0 bg-slate-950/60 hidden items-center justify-center p-4 z-50 no-print">
+        <div class="bg-white rounded-2xl max-w-md w-full p-5 sm:p-6 shadow-xl border border-slate-200 space-y-4">
             <h3 class="text-lg font-bold text-slate-900">မူလဈေးကွက်ပေါက်ဈေးသို့ ပြန်ထားမလား?</h3>
-            <p class="text-sm text-slate-600">ပြင်ဆင်ထားသော BOQ အရေအတွက်၊ ဈေးနှုန်းများနှင့် Admin မှပြင်ထားသော ဈေးကွက်ပေါက်ဈေးများအားလုံး မူလစံနှုန်းသို့ ပြန်လည်ပြောင်းလဲသွားပါမည်။</p>
+            <p class="text-sm text-slate-600">ပြင်ဆင်ထားသော အရေအတွက်၊ ဈေးနှုန်းနှင့် Admin Market Price များအားလုံး မူလစံနှုန်းသို့ ပြန်လည်ပြောင်းလဲပြီး Firebase ပေါ်တွင်ပါ Reset လုပ်ပါမည်။</p>
             <div class="flex justify-end gap-2 pt-2">
-                <button type="button" onclick="closeResetModal()" class="px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">မလုပ်တော့ပါ</button>
-                <button type="button" onclick="confirmReset()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold">Reset ပြုလုပ်မည်</button>
+                <button type="button" onclick="closeModal('reset-modal')" class="min-h-[40px] px-4 py-2 rounded-xl border border-slate-300 text-slate-700 text-sm font-medium hover:bg-slate-50">မလုပ်တော့ပါ</button>
+                <button type="button" onclick="confirmReset()" class="min-h-[40px] px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-sm font-semibold">Reset ပြုလုပ်မည်</button>
             </div>
         </div>
     </div>
@@ -448,8 +451,9 @@
         'use strict';
 
         const AREA_SQFT = 1800;
+        const ADMIN_PASS = '2026';
         const STORAGE_KEY = 'rc_house_boq_30x60_ztlarch_market_v8';
-        const ADMIN_PASSWORD = '2026';
+        const FIREBASE_DB_URL = 'https://pearl-site-7ddbd-default-rtdb.europe-west1.firebasedatabase.app/ztlarch_boq_v8.json';
 
         const SECTIONS = [
             { id: 'sec_a', code: 'အပိုင်း (က)', title: 'ပိုင်ရှင်ဘက်မှ ပံ့ပိုးပေးမည့် အခြေခံပစ္စည်းများ (Owner-Supplied)', badge: 'bg-amber-100 text-amber-900' },
@@ -461,7 +465,7 @@
             { id: 'sec_c', code: 'အပိုင်း (ဂ)', title: 'လက်ခ၊ သယ်ယူပို့ဆောင်ခနှင့် အရန်ငွေ (Labor & Contingency)', badge: 'bg-purple-100 text-purple-900' }
         ];
 
-        const CEMENT_BRANDS = [
+        const DEFAULT_CEMENT_BRANDS = [
             { name: 'အယ်ဖာ (Alpha)', price: 16400 },
             { name: 'ကြံ့နှစ်ကောင် (Double Rhinos)', price: 16400 },
             { name: 'အပါချီ (Apache)', price: 16000 },
@@ -470,12 +474,53 @@
             { name: 'Yojin / Shan Yoma', price: 15500 }
         ];
 
-        const REBAR_GRADES = {
-            hrb400_promo: { label: 'HRB 400 Promotion (ဈေးကွက်ပေါက်ဈေး)', prices: { '16mm': 5400, '12mm': 5100, '10mm': 6000 } },
-            hrb400_normal: { label: 'HRB 400 Normal (ဈေးကွက်ပေါက်ဈေး)', prices: { '16mm': 5600, '12mm': 5250, '10mm': 6200 } },
-            hrb500_promo: { label: 'HRB 500 Promotion (ဈေးကွက်ပေါက်ဈေး)', prices: { '16mm': 6400, '12mm': 5520, '10mm': 7400 } },
-            hrb500_normal: { label: 'HRB 500 Normal (ဈေးကွက်ပေါက်ဈေး)', prices: { '16mm': 6500, '12mm': 5600, '10mm': 7500 } }
-        };
+        const DEFAULT_SLSTEEL_DATA = [
+            {
+                grade: 'HRB 400 — 100% Original Deformed Bar (ဈေးကွက်ပေါက်ဈေး)',
+                rows: [
+                    { size: '10 mm', wt: '5.8 kg', barsPerTon: 135, normal: 6200000, promo: 6000000 },
+                    { size: '12 mm', wt: '7.4 kg', barsPerTon: 88, normal: 5250000, promo: 5100000 },
+                    { size: '16 mm', wt: '13.4 kg', barsPerTon: 53, normal: 5600000, promo: 5400000 },
+                    { size: '18 mm', wt: '18.5 kg', barsPerTon: 41, normal: 5700000, promo: 5450000 },
+                    { size: '20 mm', wt: '22.5 kg', barsPerTon: 33, normal: 6300000, promo: 6150000 }
+                ]
+            },
+            {
+                grade: 'HRB 500 — 100% Original Deformed Bar (ဈေးကွက်ပေါက်ဈေး)',
+                rows: [
+                    { size: '10 mm', wt: '7.5 kg', barsPerTon: 135, normal: 7500000, promo: 7400000 },
+                    { size: '12 mm', wt: '10.5 kg', barsPerTon: 88, normal: 5600000, promo: 5520000 },
+                    { size: '14 mm', wt: '—', barsPerTon: 70, normal: 6450000, promo: 6400000 },
+                    { size: '16 mm', wt: '18.5 kg', barsPerTon: 53, normal: 6500000, promo: 6400000 },
+                    { size: '18 mm', wt: '24 kg', barsPerTon: 41, normal: 6400000, promo: 6300000 },
+                    { size: '20 mm', wt: '29 kg', barsPerTon: 33, normal: 7700000, promo: 7600000 },
+                    { size: '22 mm', wt: '35 kg', barsPerTon: 27, normal: 6600000, promo: 6500000 },
+                    { size: '25 mm', wt: '45 kg', barsPerTon: 21, normal: 6750000, promo: 6650000 },
+                    { size: '32 mm', wt: '75 kg', barsPerTon: 13, normal: 6600000, promo: 6520000 }
+                ]
+            }
+        ];
+
+        const DEFAULT_CATALOG = [
+            {
+                category: 'C-Channel (ပါလင် - ၁ ပေဈေးကွက်ပေါက်ဈေး)',
+                items: [
+                    { name: 'C-Channel 3"x1"1/2 (1.2mm)', desc: 'ပါလင်တန်း', unit: 'ပေ', price: 6350 },
+                    { name: 'C-Channel 4"x2" (1.5mm)', desc: 'ပါလင်တန်း', unit: 'ပေ', price: 9970 },
+                    { name: 'C-Channel 5"x2" (1.5mm)', desc: 'ပါလင်တန်း', unit: 'ပေ', price: 11550 },
+                    { name: 'C-Channel 6"x2" (1.8mm)', desc: 'ပါလင်တန်း', unit: 'ပေ', price: 16850 }
+                ]
+            },
+            {
+                category: 'GI Hollow & Decking Sheet (ဈေးကွက်ပေါက်ဈေး)',
+                items: [
+                    { name: 'GI Hollow 2"x2" (1.2mm)', desc: 'ဟော်လိုပိုက်', unit: 'ချောင်း', price: 80250 },
+                    { name: 'GI Hollow 4"x2" (1.4mm)', desc: 'ဟော်လိုပိုက်', unit: 'ချောင်း', price: 148500 },
+                    { name: 'Decking Sheet 1.0mm', desc: 'အမိုးစလပ်', unit: 'ပေ', price: 35400 },
+                    { name: '4Angle အမိုးသွပ် 0.40mm', desc: 'Aluzinc', unit: 'ပေ', price: 10000 }
+                ]
+            }
+        ];
 
         const DEFAULT_ITEMS = [
             { id: 'a_cement', section: 'sec_a', name: 'ဘိလပ်မြေ (Cement - 50kg)', desc: 'ဖောင်ဒေးရှင်း၊ တိုင်/ထုတ်/စလက်၊ အုတ်စီ၊ အချောကိုင် (ဈေးကွက်ပေါက်ဈေး)', unit: 'အိတ်', qty: 550, price: 16400, brand: 'အယ်ဖာ (Alpha)', isCement: true },
@@ -544,61 +589,18 @@
             { id: 'c_cont', section: 'sec_c', name: 'အရန်ငွေ (Contingency ~5%)', desc: 'မမျှော်မှန်းထားသော အသုံးစရိတ်များ', unit: 'Lot', qty: 0, price: 5000000 }
         ];
 
-        const SLSTEEL_DATA = [
-            {
-                grade: 'HRB 400 — 100% Original Deformed Bar (ဈေးကွက်ပေါက်ဈေး)',
-                rows: [
-                    { size: '10 mm', wt: '5.8 kg', barsPerTon: 135, normal: 6200000, promo: 6000000 },
-                    { size: '12 mm', wt: '7.4 kg', barsPerTon: 88, normal: 5250000, promo: 5100000 },
-                    { size: '16 mm', wt: '13.4 kg', barsPerTon: 53, normal: 5600000, promo: 5400000 },
-                    { size: '18 mm', wt: '18.5 kg', barsPerTon: 41, normal: 5700000, promo: 5450000 },
-                    { size: '20 mm', wt: '22.5 kg', barsPerTon: 33, normal: 6300000, promo: 6150000 }
-                ]
-            },
-            {
-                grade: 'HRB 500 — 100% Original Deformed Bar (ဈေးကွက်ပေါက်ဈေး)',
-                rows: [
-                    { size: '10 mm', wt: '7.5 kg', barsPerTon: 135, normal: 7500000, promo: 7400000 },
-                    { size: '12 mm', wt: '10.5 kg', barsPerTon: 88, normal: 5600000, promo: 5520000 },
-                    { size: '14 mm', wt: '—', barsPerTon: 70, normal: 6450000, promo: 6400000 },
-                    { size: '16 mm', wt: '18.5 kg', barsPerTon: 53, normal: 6500000, promo: 6400000 },
-                    { size: '18 mm', wt: '24 kg', barsPerTon: 41, normal: 6400000, promo: 6300000 },
-                    { size: '20 mm', wt: '29 kg', barsPerTon: 33, normal: 7700000, promo: 7600000 },
-                    { size: '22 mm', wt: '35 kg', barsPerTon: 27, normal: 6600000, promo: 6500000 },
-                    { size: '25 mm', wt: '45 kg', barsPerTon: 21, normal: 6750000, promo: 6650000 },
-                    { size: '32 mm', wt: '75 kg', barsPerTon: 13, normal: 6600000, promo: 6520000 }
-                ]
-            }
-        ];
-
-        const MAHARNANDI_CATALOG = [
-            {
-                category: 'C-Channel (ပါလင် - ၁ ပေဈေးကွက်ပေါက်ဈေး)',
-                items: [
-                    { name: 'C-Channel 3"x1"1/2 (1.2mm)', desc: 'ပါလင်တန်း', unit: 'ပေ', price: 6350 },
-                    { name: 'C-Channel 4"x2" (1.5mm)', desc: 'ပါလင်တန်း', unit: 'ပေ', price: 9970 },
-                    { name: 'C-Channel 5"x2" (1.5mm)', desc: 'ပါလင်တန်း', unit: 'ပေ', price: 11550 },
-                    { name: 'C-Channel 6"x2" (1.8mm)', desc: 'ပါလင်တန်း', unit: 'ပေ', price: 16850 }
-                ]
-            },
-            {
-                category: 'GI Hollow & Decking Sheet (ဈေးကွက်ပေါက်ဈေး)',
-                items: [
-                    { name: 'GI Hollow 2"x2" (1.2mm)', desc: 'ဟော်လိုပိုက်', unit: 'ချောင်း', price: 80250 },
-                    { name: 'GI Hollow 4"x2" (1.4mm)', desc: 'ဟော်လိုပိုက်', unit: 'ချောင်း', price: 148500 },
-                    { name: 'Decking Sheet 1.0mm', desc: 'အမိုးစလပ်', unit: 'ပေ', price: 35400 },
-                    { name: '4Angle အမိုးသွပ် 0.40mm', desc: 'Aluzinc', unit: 'ပေ', price: 10000 }
-                ]
-            }
-        ];
-
         let items = [];
-        let slsteelData = [];
+        let slSteelData = [];
         let catalogData = [];
         let cementBrands = [];
         let currentRebarGrade = 'hrb500_normal';
         let activeFilter = 'all';
         let isAdmin = false;
+        let firebaseSaveTimer = null;
+
+        function deepClone(obj) {
+            return typeof structuredClone === 'function' ? structuredClone(obj) : JSON.parse(JSON.stringify(obj));
+        }
 
         function escapeHtml(str) {
             return String(str ?? '')
@@ -610,19 +612,19 @@
         }
 
         function formatNumber(n) {
-            const num = Number(n) || 0;
-            return num.toLocaleString('en-US', { maximumFractionDigits: 2 });
+            return (Number(n) || 0).toLocaleString('en-US', { maximumFractionDigits: 2 });
         }
 
         function formatMMK(n) {
             return `${formatNumber(Math.round(Number(n) || 0))} ks`;
         }
 
-        function showToast(message) {
+        function showToast(message, tone = 'dark') {
             const container = document.getElementById('toast-container');
             if (!container) return;
             const toast = document.createElement('div');
-            toast.className = 'bg-slate-900 text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 pointer-events-auto transition-opacity duration-300';
+            const bg = tone === 'error' ? 'bg-rose-700 border-rose-500' : tone === 'success' ? 'bg-emerald-700 border-emerald-500' : 'bg-slate-900 border-slate-700';
+            toast.className = `${bg} text-white text-xs sm:text-sm px-4 py-2.5 rounded-xl shadow-lg border pointer-events-auto transition-opacity duration-300`;
             toast.textContent = message;
             container.appendChild(toast);
             setTimeout(() => {
@@ -631,166 +633,189 @@
             }, 2600);
         }
 
-        function deepClone(data) {
-            return typeof structuredClone === 'function'
-                ? structuredClone(data)
-                : JSON.parse(JSON.stringify(data));
+        function setFirebaseStatus(state, text) {
+            const dot = document.getElementById('firebase-dot');
+            const label = document.getElementById('firebase-text');
+            if (!dot || !label) return;
+            label.textContent = text;
+            const colors = {
+                synced: 'bg-emerald-400',
+                syncing: 'bg-sky-400 animate-pulse',
+                offline: 'bg-rose-400',
+                connecting: 'bg-amber-400 animate-pulse'
+            };
+            dot.className = `w-1.5 h-1.5 rounded-full ${colors[state] || 'bg-amber-400'}`;
         }
 
-        function syncRebarGradesFromSLSteel() {
-            slsteelData.forEach(group => {
-                const is400 = group.grade.includes('HRB 400');
-                const is500 = group.grade.includes('HRB 500');
-                if (!is400 && !is500) return;
-
-                const prefix = is400 ? 'hrb400' : 'hrb500';
-                group.rows.forEach(row => {
-                    const key = String(row.size || '').toLowerCase().replace(/\s+/g, '');
-                    if (['10mm', '12mm', '16mm'].includes(key)) {
-                        REBAR_GRADES[`${prefix}_normal`].prices[key] = Math.round((Number(row.normal) || 0) / 1000);
-                        REBAR_GRADES[`${prefix}_promo`].prices[key] = Math.round((Number(row.promo) || 0) / 1000);
-                    }
-                });
-            });
+        function buildPayload() {
+            return {
+                items,
+                slSteelData,
+                catalogData,
+                cementBrands,
+                rebarGrade: currentRebarGrade,
+                updatedAt: new Date().toISOString()
+            };
         }
 
-        function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) {
-                    items = deepClone(DEFAULT_ITEMS);
-                    slsteelData = deepClone(SLSTEEL_DATA);
-                    catalogData = deepClone(MAHARNANDI_CATALOG);
-                    cementBrands = deepClone(CEMENT_BRANDS);
-                    syncRebarGradesFromSLSteel();
-                    return;
-                }
-                const parsed = JSON.parse(raw);
-                items = Array.isArray(parsed.items) && parsed.items.length ? parsed.items : deepClone(DEFAULT_ITEMS);
-                slsteelData = Array.isArray(parsed.slsteelData) && parsed.slsteelData.length ? parsed.slsteelData : deepClone(SLSTEEL_DATA);
-                catalogData = Array.isArray(parsed.catalogData) && parsed.catalogData.length ? parsed.catalogData : deepClone(MAHARNANDI_CATALOG);
-                cementBrands = Array.isArray(parsed.cementBrands) && parsed.cementBrands.length ? parsed.cementBrands : deepClone(CEMENT_BRANDS);
-                if (parsed.rebarGrade && REBAR_GRADES[parsed.rebarGrade]) {
-                    currentRebarGrade = parsed.rebarGrade;
-                }
-                syncRebarGradesFromSLSteel();
-            } catch (err) {
-                console.warn('BOQ storage read failed:', err);
-                items = deepClone(DEFAULT_ITEMS);
-                slsteelData = deepClone(SLSTEEL_DATA);
-                catalogData = deepClone(MAHARNANDI_CATALOG);
-                cementBrands = deepClone(CEMENT_BRANDS);
-                syncRebarGradesFromSLSteel();
-            }
+        function applyPayload(parsed) {
+            items = Array.isArray(parsed?.items) && parsed.items.length ? parsed.items : deepClone(DEFAULT_ITEMS);
+            slSteelData = Array.isArray(parsed?.slSteelData) && parsed.slSteelData.length ? parsed.slSteelData : deepClone(DEFAULT_SLSTEEL_DATA);
+            catalogData = Array.isArray(parsed?.catalogData) && parsed.catalogData.length ? parsed.catalogData : deepClone(DEFAULT_CATALOG);
+            cementBrands = Array.isArray(parsed?.cementBrands) && parsed.cementBrands.length ? parsed.cementBrands : deepClone(DEFAULT_CEMENT_BRANDS);
+            if (parsed?.rebarGrade) currentRebarGrade = parsed.rebarGrade;
             const select = document.getElementById('rebar-grade-select');
             if (select) select.value = currentRebarGrade;
         }
 
-        function saveData(notify = false) {
+        function loadLocalState() {
             try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify({
-                    items,
-                    rebarGrade: currentRebarGrade,
-                    slsteelData,
-                    catalogData,
-                    cementBrands,
-                    updatedAt: new Date().toISOString()
-                }));
-                if (notify) showToast('သိမ်းဆည်းပြီးပါပြီ');
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) {
+                    applyPayload(null);
+                    return;
+                }
+                applyPayload(JSON.parse(raw));
             } catch (err) {
-                console.warn('BOQ storage write failed:', err);
+                console.warn('LocalStorage read failed:', err);
+                applyPayload(null);
             }
         }
 
-        // --- Admin Mode Controls ---
-        function updateAdminUI() {
-            const btn = document.getElementById('admin-toggle-btn');
-            const banner = document.getElementById('admin-banner');
-            const addRebarBtn = document.getElementById('admin-add-rebar-btn');
-            const addCatBtn = document.getElementById('admin-add-catalog-btn');
-            const cementCard = document.getElementById('admin-cement-card');
-
-            if (isAdmin) {
-                if (btn) {
-                    btn.className = 'min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5 shadow-sm';
-                    btn.innerHTML = `<i data-lucide="unlock" class="w-4 h-4 shrink-0"></i><span>Admin (ထွက်မည်)</span>`;
+        async function loadFromFirebase() {
+            setFirebaseStatus('connecting', 'Loading Cloud...');
+            try {
+                const res = await fetch(FIREBASE_DB_URL, { method: 'GET', cache: 'no-store' });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                const data = await res.json();
+                if (data && typeof data === 'object' && Array.isArray(data.items) && data.items.length) {
+                    applyPayload(data);
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(buildPayload()));
+                    renderAll();
+                    setFirebaseStatus('synced', 'Cloud Synced');
+                } else {
+                    // Database empty: push initial defaults up
+                    await pushToFirebase(false);
                 }
-                banner?.classList.remove('hidden');
-                addRebarBtn?.classList.remove('hidden');
-                addCatBtn?.classList.remove('hidden');
-                cementCard?.classList.remove('hidden');
+            } catch (err) {
+                console.warn('Firebase load failed, using localStorage:', err);
+                setFirebaseStatus('offline', 'Local Mode');
+            }
+        }
+
+        async function pushToFirebase(notify = false) {
+            setFirebaseStatus('syncing', 'Saving...');
+            try {
+                const res = await fetch(FIREBASE_DB_URL, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(buildPayload())
+                });
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                setFirebaseStatus('synced', 'Cloud Synced');
+                if (notify) showToast('Firebase Cloud ပေါ်တွင် သိမ်းဆည်းပြီးပါပြီ', 'success');
+            } catch (err) {
+                console.warn('Firebase save failed:', err);
+                setFirebaseStatus('offline', 'Offline (Local)');
+                if (notify) showToast('Local တွင် သိမ်းပြီး (Firebase ချိတ်ဆက်မှု မရပါ)', 'error');
+            }
+        }
+
+        function saveData(notify = false) {
+            const payload = buildPayload();
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (err) {
+                console.warn('LocalStorage write failed:', err);
+            }
+            if (firebaseSaveTimer) clearTimeout(firebaseSaveTimer);
+            if (notify) {
+                pushToFirebase(true);
             } else {
-                if (btn) {
-                    btn.className = 'min-h-[40px] px-3 sm:px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs sm:text-sm font-semibold border border-amber-500/40 transition flex items-center justify-center gap-1.5';
-                    btn.innerHTML = `<i data-lucide="lock" class="w-4 h-4 shrink-0"></i><span>Admin</span>`;
-                }
-                banner?.classList.add('hidden');
-                addRebarBtn?.classList.add('hidden');
-                addCatBtn?.classList.add('hidden');
-                cementCard?.classList.add('hidden');
-            }
-
-            renderSLSteel();
-            renderCatalog();
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                window.lucide.createIcons();
+                setFirebaseStatus('syncing', 'Syncing...');
+                firebaseSaveTimer = setTimeout(() => pushToFirebase(false), 500);
             }
         }
 
-        function handleAdminButtonClick() {
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m?.classList.remove('hidden');
+            m?.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m?.classList.add('hidden');
+            m?.classList.remove('flex');
+        }
+
+        function handleAdminButton() {
             if (isAdmin) {
                 logoutAdmin();
             } else {
-                openAdminLoginModal();
+                document.getElementById('admin-error')?.classList.add('hidden');
+                const input = document.getElementById('admin-password-input');
+                if (input) input.value = '';
+                openModal('admin-modal');
+                setTimeout(() => input?.focus(), 50);
             }
         }
 
-        function openAdminLoginModal() {
-            const modal = document.getElementById('admin-login-modal');
-            const input = document.getElementById('admin-password-input');
-            const err = document.getElementById('admin-login-error');
-            err?.classList.add('hidden');
-            if (input) input.value = '';
-            modal?.classList.remove('hidden');
-            modal?.classList.add('flex');
-            setTimeout(() => input?.focus(), 60);
-        }
-
-        function closeAdminLoginModal() {
-            const modal = document.getElementById('admin-login-modal');
-            modal?.classList.add('hidden');
-            modal?.classList.remove('flex');
-        }
-
-        function handleAdminLogin(e) {
+        function submitAdminLogin(e) {
             e.preventDefault();
-            const input = document.getElementById('admin-password-input');
-            const err = document.getElementById('admin-login-error');
-            if ((input?.value || '').trim() === ADMIN_PASSWORD) {
+            const val = (document.getElementById('admin-password-input')?.value || '').trim();
+            if (val === ADMIN_PASS) {
                 isAdmin = true;
-                closeAdminLoginModal();
+                closeModal('admin-modal');
                 updateAdminUI();
-                showToast('Admin Mode ဖွင့်လိုက်ပါပြီ — ဈေးကွက်ပေါက်ဈေးများ ပြင်ဆင်နိုင်ပါပြီ');
+                showToast('Admin Mode ဖွင့်ပြီးပါပြီ', 'success');
             } else {
-                err?.classList.remove('hidden');
-                input?.focus();
+                document.getElementById('admin-error')?.classList.remove('hidden');
             }
         }
 
         function logoutAdmin() {
             isAdmin = false;
             updateAdminUI();
-            showToast('Admin Mode မှ ထွက်လိုက်ပါပြီ');
+            showToast('Admin Mode ပိတ်လိုက်ပါပြီ');
         }
 
-        // --- BOQ Functions ---
+        function updateAdminUI() {
+            const btn = document.getElementById('admin-toggle-btn');
+            const label = document.getElementById('admin-btn-label');
+            const banner = document.getElementById('admin-banner');
+            const btnAddRebar = document.getElementById('btn-add-rebar');
+            const btnAddCatalog = document.getElementById('btn-add-catalog');
+            const cementCard = document.getElementById('cement-admin-card');
+
+            if (isAdmin) {
+                btn?.classList.remove('bg-amber-600', 'hover:bg-amber-500');
+                btn?.classList.add('bg-emerald-600', 'hover:bg-emerald-500');
+                if (label) label.textContent = 'Admin ✓';
+                banner?.classList.remove('hidden');
+                btnAddRebar?.classList.remove('hidden');
+                btnAddCatalog?.classList.remove('hidden');
+                cementCard?.classList.remove('hidden');
+            } else {
+                btn?.classList.add('bg-amber-600', 'hover:bg-amber-500');
+                btn?.classList.remove('bg-emerald-600', 'hover:bg-emerald-500');
+                if (label) label.textContent = 'Admin';
+                banner?.classList.add('hidden');
+                btnAddRebar?.classList.add('hidden');
+                btnAddCatalog?.classList.add('hidden');
+                cementCard?.classList.add('hidden');
+            }
+            renderSLSteel();
+            renderCatalog();
+        }
+
         function setSectionFilter(filter) {
             activeFilter = filter;
             document.querySelectorAll('.filter-btn').forEach(btn => {
                 const isActive = btn.dataset.filter === filter;
                 btn.className = isActive
-                    ? 'filter-btn min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white transition whitespace-nowrap shrink-0'
-                    : 'filter-btn min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 transition whitespace-nowrap shrink-0';
+                    ? 'filter-btn min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-900 text-white whitespace-nowrap shrink-0 transition'
+                    : 'filter-btn min-h-[38px] px-3.5 py-1.5 rounded-xl text-xs font-semibold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap shrink-0 transition';
             });
             renderTable();
         }
@@ -824,18 +849,28 @@
             renderTable();
         }
 
+        function getRebarPricePerKg(gradeKey, sizeLabel) {
+            const is500 = gradeKey.startsWith('hrb500');
+            const isPromo = gradeKey.endsWith('promo');
+            const group = slSteelData[is500 ? 1 : 0];
+            if (!group) return null;
+            const normSize = sizeLabel.replace(/\s+/g, '').toLowerCase();
+            const row = group.rows.find(r => r.size.replace(/\s+/g, '').toLowerCase() === normSize);
+            if (!row) return null;
+            return Math.round((isPromo ? row.promo : row.normal) / 1000);
+        }
+
         function applyRebarGrade(gradeKey) {
-            const grade = REBAR_GRADES[gradeKey];
-            if (!grade) return;
             currentRebarGrade = gradeKey;
             items.forEach(item => {
-                if (item.rebarSize && grade.prices[item.rebarSize] !== undefined) {
-                    item.price = grade.prices[item.rebarSize];
+                if (item.rebarSize) {
+                    const p = getRebarPricePerKg(gradeKey, item.rebarSize);
+                    if (p !== null) item.price = p;
                 }
             });
             saveData(false);
             renderTable();
-            showToast(`${grade.label} သို့ ပြောင်းလဲပြီးပါပြီ`);
+            showToast(`သံချောင်းအမျိုးအစား ပြောင်းလဲပြီးပါပြီ`);
         }
 
         function updateSummary() {
@@ -877,6 +912,44 @@
                 );
                 const subtotal = secItems.reduce((s, it) => s + (Number(it.qty) || 0) * (Number(it.price) || 0), 0);
 
+                const mobileCards = secItems.length ? secItems.map((it, idx) => {
+                    const lineTotal = (Number(it.qty) || 0) * (Number(it.price) || 0);
+                    const cementSelect = it.isCement ? `
+                        <select onchange="updateCementBrand('${escapeHtml(it.id)}', this.value)" class="mt-2 w-full min-h-[38px] px-2.5 py-1.5 rounded-lg border border-slate-300 bg-amber-50 text-xs text-slate-800">
+                            ${cementBrands.map(b => `<option value="${escapeHtml(b.name)}" ${it.brand === b.name ? 'selected' : ''}>${escapeHtml(b.name)} (${formatNumber(b.price)} ks)</option>`).join('')}
+                        </select>
+                    ` : '';
+                    return `
+                        <div class="p-4 space-y-3">
+                            <div class="flex items-start justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="text-sm font-semibold text-slate-900">${idx + 1}. ${escapeHtml(it.name)}</div>
+                                    ${it.desc ? `<div class="text-xs text-slate-500 mt-0.5">${escapeHtml(it.desc)}</div>` : ''}
+                                    <div class="text-[11px] text-slate-500 mt-1">ယူနစ်: <span class="font-medium text-slate-700">${escapeHtml(it.unit)}</span></div>
+                                </div>
+                                <button type="button" onclick="deleteItem('${escapeHtml(it.id)}')" class="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 shrink-0" title="ဖယ်ရှားရန်">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            ${cementSelect}
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <div>
+                                    <label class="block text-[11px] font-medium text-slate-500 mb-1">အရေအတွက်</label>
+                                    <input type="number" min="0" step="any" value="${Number(it.qty) || 0}" onchange="updateItem('${escapeHtml(it.id)}', 'qty', this.value)" class="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-right text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-medium text-slate-500 mb-1">တစ်ယူနစ်ဈေး (ks)</label>
+                                    <input type="number" min="0" step="any" value="${Number(it.price) || 0}" onchange="updateItem('${escapeHtml(it.id)}', 'price', this.value)" class="w-full min-h-[40px] px-2.5 py-1.5 rounded-lg border border-slate-300 text-right text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                </div>
+                            </div>
+                            <div class="flex items-center justify-between pt-1 border-t border-slate-100">
+                                <span class="text-xs text-slate-500">သင့်ငွေ</span>
+                                <span class="text-sm font-bold text-slate-900">${formatMMK(lineTotal)}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('') : `<div class="p-6 text-center text-xs text-slate-400">ကိုက်ညီသော ပစ္စည်းမရှိပါ</div>`;
+
                 const desktopRows = secItems.length ? secItems.map((it, idx) => {
                     const lineTotal = (Number(it.qty) || 0) * (Number(it.price) || 0);
                     const cementSelect = it.isCement ? `
@@ -899,7 +972,7 @@
                             <td class="px-4 py-3 text-right">
                                 <input type="number" min="0" step="any" value="${Number(it.price) || 0}" onchange="updateItem('${escapeHtml(it.id)}', 'price', this.value)" class="w-32 px-2.5 py-1.5 rounded-lg border border-slate-300 text-right text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
                             </td>
-                            <td class="px-4 py-3 text-right font-bold text-slate-900 whitespace-nowrap">${formatMMK(lineTotal)}</td>
+                            <td class="px-4 py-3 text-right font-bold text-slate-900">${formatMMK(lineTotal)}</td>
                             <td class="px-3 py-3 text-center no-print">
                                 <button type="button" onclick="deleteItem('${escapeHtml(it.id)}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ဖယ်ရှားရန်">
                                     <i data-lucide="trash-2" class="w-4 h-4"></i>
@@ -907,67 +980,19 @@
                             </td>
                         </tr>
                     `;
-                }).join('') : `
-                    <tr><td colspan="7" class="px-4 py-6 text-center text-xs text-slate-400">ကိုက်ညီသော ပစ္စည်းမရှိပါ</td></tr>
-                `;
-
-                const mobileCards = secItems.length ? secItems.map((it, idx) => {
-                    const lineTotal = (Number(it.qty) || 0) * (Number(it.price) || 0);
-                    const cementSelect = it.isCement ? `
-                        <select onchange="updateCementBrand('${escapeHtml(it.id)}', this.value)" class="mt-2 block w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 bg-amber-50 text-xs text-slate-800">
-                            ${cementBrands.map(b => `<option value="${escapeHtml(b.name)}" ${it.brand === b.name ? 'selected' : ''}>${escapeHtml(b.name)} (${formatNumber(b.price)} ks)</option>`).join('')}
-                        </select>
-                    ` : '';
-                    return `
-                        <div class="p-3.5 border-b border-slate-100 last:border-b-0 space-y-2.5">
-                            <div class="flex items-start justify-between gap-2">
-                                <div class="min-w-0">
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="text-[11px] font-bold text-slate-400">${idx + 1}.</span>
-                                        <span class="text-sm font-semibold text-slate-900 leading-snug">${escapeHtml(it.name)}</span>
-                                    </div>
-                                    ${it.desc ? `<p class="text-[11px] text-slate-500 mt-0.5 leading-snug">${escapeHtml(it.desc)}</p>` : ''}
-                                </div>
-                                <button type="button" onclick="deleteItem('${escapeHtml(it.id)}')" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0 no-print" title="ဖယ်ရှားရန်">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            </div>
-                            ${cementSelect}
-                            <div class="grid grid-cols-2 gap-2.5">
-                                <div>
-                                    <label class="block text-[11px] font-medium text-slate-500 mb-1">အရေအတွက် (${escapeHtml(it.unit)})</label>
-                                    <input type="number" min="0" step="any" value="${Number(it.qty) || 0}" onchange="updateItem('${escapeHtml(it.id)}', 'qty', this.value)" class="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 text-right text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                </div>
-                                <div>
-                                    <label class="block text-[11px] font-medium text-slate-500 mb-1">တစ်ယူနစ်ဈေး (ks)</label>
-                                    <input type="number" min="0" step="any" value="${Number(it.price) || 0}" onchange="updateItem('${escapeHtml(it.id)}', 'price', this.value)" class="w-full min-h-[40px] px-3 py-1.5 rounded-xl border border-slate-300 text-right text-sm focus:outline-none focus:ring-2 focus:ring-blue-500">
-                                </div>
-                            </div>
-                            <div class="flex items-center justify-between bg-slate-50 rounded-xl px-3 py-2 border border-slate-100">
-                                <span class="text-xs text-slate-500 font-medium">သင့်ငွေ</span>
-                                <span class="text-sm font-extrabold text-slate-900">${formatMMK(lineTotal)}</span>
-                            </div>
-                        </div>
-                    `;
-                }).join('') : `
-                    <div class="px-4 py-6 text-center text-xs text-slate-400">ကိုက်ညီသော ပစ္စည်းမရှိပါ</div>
-                `;
+                }).join('') : `<tr><td colspan="7" class="px-4 py-6 text-center text-xs text-slate-400">ကိုက်ညီသော ပစ္စည်းမရှိပါ</td></tr>`;
 
                 return `
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div class="px-4 sm:px-5 py-3 sm:py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 sm:gap-2">
+                        <div class="px-4 sm:px-5 py-3.5 bg-slate-50 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div class="flex items-center gap-2 flex-wrap">
-                                <span class="text-[11px] sm:text-xs font-bold px-2.5 py-1 rounded-lg ${sec.badge}">${escapeHtml(sec.code)}</span>
-                                <h2 class="text-xs sm:text-base font-bold text-slate-900 leading-snug">${escapeHtml(sec.title)}</h2>
+                                <span class="text-xs font-bold px-2.5 py-1 rounded-lg ${sec.badge}">${escapeHtml(sec.code)}</span>
+                                <h2 class="text-sm sm:text-base font-bold text-slate-900">${escapeHtml(sec.title)}</h2>
                             </div>
-                            <div class="text-xs sm:text-sm font-bold text-slate-800 whitespace-nowrap">Subtotal: ${formatMMK(subtotal)}</div>
+                            <div class="text-sm font-bold text-slate-800">Subtotal: ${formatMMK(subtotal)}</div>
                         </div>
-                        <!-- Mobile Card View -->
-                        <div class="md:hidden no-print">
-                            ${mobileCards}
-                        </div>
-                        <!-- Desktop & Tablet Table View -->
-                        <div class="hidden md:block print:block overflow-x-auto touch-scroll">
+                        <div class="md:hidden divide-y divide-slate-100 no-print">${mobileCards}</div>
+                        <div class="hidden md:block print-table-only overflow-x-auto">
                             <table class="w-full text-left border-collapse text-sm">
                                 <thead>
                                     <tr class="border-b border-slate-200 bg-slate-50/60 text-xs text-slate-500">
@@ -980,9 +1005,7 @@
                                         <th class="px-3 py-2.5 w-12 no-print"></th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    ${desktopRows}
-                                </tbody>
+                                <tbody>${desktopRows}</tbody>
                             </table>
                         </div>
                     </div>
@@ -990,241 +1013,67 @@
             }).join('');
 
             updateSummary();
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                window.lucide.createIcons();
-            }
+            if (window.lucide?.createIcons) window.lucide.createIcons();
         }
 
-        function sanitizeCsvCell(val) {
-            const str = String(val ?? '');
-            const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
-            return `"${neutralized.replace(/"/g, '""')}"`;
-        }
-
-        function exportCSV() {
-            const headers = ['အပိုင်း', 'စဉ်', 'ပစ္စည်းအမည်', 'အသေးစိတ်', 'ယူနစ်', 'အရေအတွက်', 'တစ်ယူနစ်ဈေး (MMK)', 'သင့်ငွေ (MMK)'];
-            const lines = ['\uFEFF' + headers.map(sanitizeCsvCell).join(',')];
-
-            let grandTotal = 0;
-            SECTIONS.forEach(sec => {
-                getItemsForSection(sec.id).forEach((it, idx) => {
-                    const lineTotal = (Number(it.qty) || 0) * (Number(it.price) || 0);
-                    grandTotal += lineTotal;
-                    lines.push([
-                        sec.title,
-                        idx + 1,
-                        it.name,
-                        it.desc || '',
-                        it.unit,
-                        Number(it.qty) || 0,
-                        Number(it.price) || 0,
-                        lineTotal
-                    ].map(sanitizeCsvCell).join(','));
-                });
-            });
-            lines.push(['', '', '', '', '', '', 'စုစုပေါင်း (Grand Total)', grandTotal].map(sanitizeCsvCell).join(','));
-
-            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
-            const url = URL.createObjectURL(blob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = '30x60_RC_House_BOQ_ZTLARCH_Market_2026.csv';
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            URL.revokeObjectURL(url);
-            showToast('Excel (CSV) ဖိုင် ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ');
-        }
-
-        function openAddModal() {
-            const modal = document.getElementById('add-modal');
-            modal?.classList.remove('hidden');
-            modal?.classList.add('flex');
-        }
-
-        function closeAddModal() {
-            const modal = document.getElementById('add-modal');
-            modal?.classList.add('hidden');
-            modal?.classList.remove('flex');
-        }
-
-        function handleAddItemSubmit(e) {
-            e.preventDefault();
-            const section = document.getElementById('new-item-section')?.value || 'sec_b1';
-            const name = (document.getElementById('new-item-name')?.value || '').trim();
-            const desc = (document.getElementById('new-item-desc')?.value || '').trim();
-            const unit = (document.getElementById('new-item-unit')?.value || 'ခု').trim();
-            const qty = Math.max(0, Number(document.getElementById('new-item-qty')?.value) || 0);
-            const price = Math.max(0, Number(document.getElementById('new-item-price')?.value) || 0);
-            if (!name) return;
-
-            items.push({
-                id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-                section,
-                name,
-                desc,
-                unit,
-                qty,
-                price
-            });
-            saveData(false);
-            renderTable();
-            closeAddModal();
-            e.target.reset();
-            showToast(`"${name}" ကို ထည့်သွင်းပြီးပါပြီ`);
-        }
-
-        function openResetModal() {
-            const modal = document.getElementById('reset-modal');
-            modal?.classList.remove('hidden');
-            modal?.classList.add('flex');
-        }
-
-        function closeResetModal() {
-            const modal = document.getElementById('reset-modal');
-            modal?.classList.add('hidden');
-            modal?.classList.remove('flex');
-        }
-
-        function confirmReset() {
-            items = deepClone(DEFAULT_ITEMS);
-            slsteelData = deepClone(SLSTEEL_DATA);
-            catalogData = deepClone(MAHARNANDI_CATALOG);
-            cementBrands = deepClone(CEMENT_BRANDS);
-            syncRebarGradesFromSLSteel();
-            currentRebarGrade = 'hrb500_normal';
-            const select = document.getElementById('rebar-grade-select');
-            if (select) select.value = currentRebarGrade;
-            saveData(false);
-            renderTable();
-            renderSLSteel();
-            renderCatalog();
-            closeResetModal();
-            showToast('မူလဈေးကွက်ပေါက်ဈေးများအတိုင်း ပြန်ထားပြီးပါပြီ');
-        }
-
-        function switchMainTab(tab) {
-            const views = { boq: 'view-boq', slsteel: 'view-slsteel', catalog: 'view-catalog' };
-            Object.entries(views).forEach(([key, id]) => {
-                document.getElementById(id)?.classList.toggle('hidden', key !== tab);
-                const btn = document.getElementById(`main-tab-${key}`);
-                if (btn) {
-                    btn.className = key === tab
-                        ? 'min-h-[40px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-blue-500 text-blue-400 whitespace-nowrap transition shrink-0'
-                        : 'min-h-[40px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition shrink-0';
-                }
-            });
-            if (tab === 'slsteel') renderSLSteel();
-            if (tab === 'catalog') renderCatalog();
-        }
-
-        // --- Rebar Market Prices (View 2) ---
         function renderSLSteel() {
             const container = document.getElementById('slsteel-container');
             if (!container) return;
             const q = (document.getElementById('slsteel-search')?.value || '').trim().toLowerCase();
 
-            container.innerHTML = slsteelData.map((group, gIdx) => {
-                const indexedRows = group.rows
-                    .map((r, rIdx) => ({ r, rIdx }))
-                    .filter(({ r }) => !q || r.size.toLowerCase().includes(q));
-                if (!indexedRows.length) return '';
+            container.innerHTML = slSteelData.map((group, gIdx) => {
+                const rows = group.rows.map((r, rIdx) => ({ ...r, rIdx })).filter(r => !q || r.size.toLowerCase().includes(q));
+                if (!rows.length) return '';
 
-                const desktopRows = indexedRows.map(({ r, rIdx }) => `
-                    <tr class="border-b border-slate-100 hover:bg-slate-50/50">
-                        <td class="px-4 py-2.5 font-semibold">${escapeHtml(r.size)}</td>
-                        <td class="px-4 py-2.5 text-slate-600">
-                            ${isAdmin
-                                ? `<input type="text" value="${escapeHtml(r.wt)}" onchange="updateRebarField(${gIdx}, ${rIdx}, 'wt', this.value)" class="w-20 px-2 py-1 rounded-lg border border-amber-300 bg-amber-50/50 text-xs">`
-                                : escapeHtml(r.wt)}
-                        </td>
-                        <td class="px-4 py-2.5 text-slate-600">
-                            ${isAdmin
-                                ? `<input type="number" min="1" step="1" value="${Number(r.barsPerTon) || 0}" onchange="updateRebarField(${gIdx}, ${rIdx}, 'barsPerTon', this.value)" class="w-20 px-2 py-1 rounded-lg border border-amber-300 bg-amber-50/50 text-xs">`
-                                : escapeHtml(r.barsPerTon)}
-                        </td>
-                        <td class="px-4 py-2.5 text-right">
-                            ${isAdmin
-                                ? `<input type="number" min="0" step="any" value="${Number(r.normal) || 0}" onchange="updateRebarField(${gIdx}, ${rIdx}, 'normal', this.value)" class="w-32 px-2 py-1 rounded-lg border border-amber-300 bg-amber-50/50 text-right text-xs font-semibold">`
-                                : formatMMK(r.normal)}
-                        </td>
-                        <td class="px-4 py-2.5 text-right font-semibold text-emerald-700">
-                            ${isAdmin
-                                ? `<input type="number" min="0" step="any" value="${Number(r.promo) || 0}" onchange="updateRebarField(${gIdx}, ${rIdx}, 'promo', this.value)" class="w-32 px-2 py-1 rounded-lg border border-emerald-300 bg-emerald-50/50 text-right text-xs font-semibold text-emerald-800">`
-                                : formatMMK(r.promo)}
-                        </td>
-                        <td class="px-4 py-2.5 text-right whitespace-nowrap">
-                            <div class="inline-flex items-center gap-1.5">
-                                <button type="button" onclick="addCatalogItem('sec_b1', 'သံချောင်း ${escapeHtml(r.size)} (${escapeHtml(group.grade.split(' ')[0])})', '${escapeHtml(r.wt)} • Promo 1T', 'ကီလို', ${Math.round((Number(r.promo) || 0) / 1000)})" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium transition">
-                                    + BOQ ထဲထည့်မည်
-                                </button>
-                                ${isAdmin ? `
-                                    <button type="button" onclick="deleteRebarRow(${gIdx}, ${rIdx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ဖျက်ရန်">
-                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                    </button>
-                                ` : ''}
-                            </div>
-                        </td>
-                    </tr>
-                `).join('');
-
-                const mobileCards = indexedRows.map(({ r, rIdx }) => `
-                    <div class="p-3.5 border-b border-slate-100 last:border-b-0 space-y-2.5">
-                        <div class="flex items-center justify-between gap-2">
-                            <div>
-                                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(r.size)}</span>
-                                <span class="text-xs text-slate-500 ml-2">Wt: ${escapeHtml(r.wt)} • ${escapeHtml(r.barsPerTon)} bars/T</span>
-                            </div>
-                            ${isAdmin ? `
-                                <button type="button" onclick="deleteRebarRow(${gIdx}, ${rIdx})" class="p-2 rounded-xl text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition shrink-0" title="ဖျက်ရန်">
-                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                </button>
-                            ` : ''}
+                const mobileCards = rows.map(r => `
+                    <div class="p-4 space-y-2.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-sm font-bold text-slate-900">${escapeHtml(r.size)}</span>
+                            <span class="text-xs text-slate-500">${escapeHtml(r.wt)} • ${r.barsPerTon} bars/T</span>
                         </div>
                         ${isAdmin ? `
                             <div class="grid grid-cols-2 gap-2">
                                 <div>
-                                    <label class="block text-[11px] font-medium text-slate-500 mb-1">Wt/Bar</label>
-                                    <input type="text" value="${escapeHtml(r.wt)}" onchange="updateRebarField(${gIdx}, ${rIdx}, 'wt', this.value)" class="w-full min-h-[38px] px-2.5 py-1 rounded-xl border border-amber-300 bg-amber-50/50 text-xs">
+                                    <label class="text-[11px] text-slate-500">Normal (1T)</label>
+                                    <input type="number" min="0" value="${Number(r.normal) || 0}" onchange="updateRebarRow(${gIdx}, ${r.rIdx}, 'normal', this.value)" class="w-full min-h-[38px] px-2 py-1 rounded-lg border border-amber-300 text-right text-xs">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-medium text-slate-500 mb-1">Bars/Ton</label>
-                                    <input type="number" min="1" step="1" value="${Number(r.barsPerTon) || 0}" onchange="updateRebarField(${gIdx}, ${rIdx}, 'barsPerTon', this.value)" class="w-full min-h-[38px] px-2.5 py-1 rounded-xl border border-amber-300 bg-amber-50/50 text-xs">
+                                    <label class="text-[11px] text-slate-500">Promo (1T)</label>
+                                    <input type="number" min="0" value="${Number(r.promo) || 0}" onchange="updateRebarRow(${gIdx}, ${r.rIdx}, 'promo', this.value)" class="w-full min-h-[38px] px-2 py-1 rounded-lg border border-amber-300 text-right text-xs">
                                 </div>
                             </div>
-                        ` : ''}
-                        <div class="grid grid-cols-2 gap-2">
-                            <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
-                                <span class="block text-[11px] text-slate-500 mb-1">Normal (1T)</span>
-                                ${isAdmin
-                                    ? `<input type="number" min="0" step="any" value="${Number(r.normal) || 0}" onchange="updateRebarField(${gIdx}, ${rIdx}, 'normal', this.value)" class="w-full min-h-[38px] px-2.5 py-1 rounded-lg border border-amber-300 bg-white text-right text-xs font-bold">`
-                                    : `<span class="text-sm font-bold text-slate-900">${formatMMK(r.normal)}</span>`}
+                        ` : `
+                            <div class="flex justify-between text-xs">
+                                <span class="text-slate-500">Normal: ${formatMMK(r.normal)}</span>
+                                <span class="font-bold text-emerald-700">Promo: ${formatMMK(r.promo)}</span>
                             </div>
-                            <div class="bg-emerald-50/60 rounded-xl p-2.5 border border-emerald-100">
-                                <span class="block text-[11px] text-emerald-700 mb-1">Promo (1T)</span>
-                                ${isAdmin
-                                    ? `<input type="number" min="0" step="any" value="${Number(r.promo) || 0}" onchange="updateRebarField(${gIdx}, ${rIdx}, 'promo', this.value)" class="w-full min-h-[38px] px-2.5 py-1 rounded-lg border border-emerald-300 bg-white text-right text-xs font-bold text-emerald-800">`
-                                    : `<span class="text-sm font-bold text-emerald-700">${formatMMK(r.promo)}</span>`}
-                            </div>
+                        `}
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="addCatalogItem('sec_b1', 'သံချောင်း ${escapeHtml(r.size)} (${escapeHtml(group.grade.split(' ')[0])})', '${escapeHtml(r.wt)} • Promo 1T', 'ကီလို', ${Math.round((Number(r.promo) || 0) / 1000)})" class="flex-1 min-h-[38px] px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium">+ BOQ ထဲထည့်မည်</button>
+                            ${isAdmin ? `<button type="button" onclick="deleteRebarRow(${gIdx}, ${r.rIdx})" class="min-h-[38px] px-2.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-xs">ဖျက်</button>` : ''}
                         </div>
-                        <button type="button" onclick="addCatalogItem('sec_b1', 'သံချောင်း ${escapeHtml(r.size)} (${escapeHtml(group.grade.split(' ')[0])})', '${escapeHtml(r.wt)} • Promo 1T', 'ကီလို', ${Math.round((Number(r.promo) || 0) / 1000)})" class="w-full min-h-[40px] px-3 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition">
-                            + BOQ ထဲထည့်မည်
-                        </button>
                     </div>
+                `).join('');
+
+                const desktopRows = rows.map(r => `
+                    <tr class="border-b border-slate-100">
+                        <td class="px-4 py-2.5 font-semibold">${escapeHtml(r.size)}</td>
+                        <td class="px-4 py-2.5 text-slate-600">${isAdmin ? `<input type="text" value="${escapeHtml(r.wt)}" onchange="updateRebarRow(${gIdx}, ${r.rIdx}, 'wt', this.value)" class="w-20 px-2 py-1 rounded border border-amber-300 text-xs">` : escapeHtml(r.wt)}</td>
+                        <td class="px-4 py-2.5 text-slate-600">${isAdmin ? `<input type="number" min="0" value="${Number(r.barsPerTon) || 0}" onchange="updateRebarRow(${gIdx}, ${r.rIdx}, 'barsPerTon', this.value)" class="w-16 px-2 py-1 rounded border border-amber-300 text-xs text-right">` : r.barsPerTon}</td>
+                        <td class="px-4 py-2.5 text-right">${isAdmin ? `<input type="number" min="0" value="${Number(r.normal) || 0}" onchange="updateRebarRow(${gIdx}, ${r.rIdx}, 'normal', this.value)" class="w-28 px-2 py-1 rounded border border-amber-300 text-xs text-right">` : formatMMK(r.normal)}</td>
+                        <td class="px-4 py-2.5 text-right font-semibold text-emerald-700">${isAdmin ? `<input type="number" min="0" value="${Number(r.promo) || 0}" onchange="updateRebarRow(${gIdx}, ${r.rIdx}, 'promo', this.value)" class="w-28 px-2 py-1 rounded border border-amber-300 text-xs text-right">` : formatMMK(r.promo)}</td>
+                        <td class="px-4 py-2.5 text-right whitespace-nowrap">
+                            <button type="button" onclick="addCatalogItem('sec_b1', 'သံချောင်း ${escapeHtml(r.size)} (${escapeHtml(group.grade.split(' ')[0])})', '${escapeHtml(r.wt)} • Promo 1T', 'ကီလို', ${Math.round((Number(r.promo) || 0) / 1000)})" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-medium">+ BOQ</button>
+                            ${isAdmin ? `<button type="button" onclick="deleteRebarRow(${gIdx}, ${r.rIdx})" class="ml-1 px-2 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs">ဖျက်</button>` : ''}
+                        </td>
+                    </tr>
                 `).join('');
 
                 return `
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 font-bold text-slate-800 text-xs sm:text-sm flex items-center justify-between gap-2">
-                            <span>${escapeHtml(group.grade)}</span>
-                            ${isAdmin ? '<span class="text-[11px] font-medium text-amber-700 bg-amber-100 px-2 py-0.5 rounded-lg shrink-0">Admin Edit</span>' : ''}
-                        </div>
-                        <!-- Mobile Card View -->
-                        <div class="md:hidden">
-                            ${mobileCards}
-                        </div>
-                        <!-- Desktop & Tablet Table View -->
-                        <div class="hidden md:block overflow-x-auto touch-scroll">
+                        <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 font-bold text-slate-800 text-sm">${escapeHtml(group.grade)}</div>
+                        <div class="md:hidden divide-y divide-slate-100">${mobileCards}</div>
+                        <div class="hidden md:block overflow-x-auto">
                             <table class="w-full text-left border-collapse text-sm">
                                 <thead>
                                     <tr class="border-b border-slate-200 text-xs text-slate-500">
@@ -1236,178 +1085,126 @@
                                         <th class="px-4 py-2.5 text-right">Action</th>
                                     </tr>
                                 </thead>
-                                <tbody>
-                                    ${desktopRows}
-                                </tbody>
+                                <tbody>${desktopRows}</tbody>
                             </table>
                         </div>
                     </div>
                 `;
             }).join('');
-
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                window.lucide.createIcons();
-            }
         }
 
-        function updateRebarField(gIdx, rIdx, field, value) {
-            if (!slsteelData[gIdx] || !slsteelData[gIdx].rows[rIdx]) return;
-            if (field === 'wt') {
-                slsteelData[gIdx].rows[rIdx].wt = String(value).trim() || '—';
-            } else {
-                slsteelData[gIdx].rows[rIdx][field] = Math.max(0, Number(value) || 0);
-            }
-            syncRebarGradesFromSLSteel();
+        function updateRebarRow(gIdx, rIdx, field, val) {
+            const row = slSteelData[gIdx]?.rows?.[rIdx];
+            if (!row) return;
+            row[field] = field === 'wt' ? String(val) : Math.max(0, Number(val) || 0);
             saveData(false);
-            showToast('သံချောင်းဈေးကွက်ပေါက်ဈေး ပြင်ဆင်ပြီးပါပြီ');
+            showToast('သံချောင်းဈေးနှုန်း ပြင်ဆင်ပြီးပါပြီ');
         }
 
         function deleteRebarRow(gIdx, rIdx) {
-            if (!slsteelData[gIdx]) return;
-            slsteelData[gIdx].rows.splice(rIdx, 1);
-            syncRebarGradesFromSLSteel();
+            if (!slSteelData[gIdx]?.rows) return;
+            slSteelData[gIdx].rows.splice(rIdx, 1);
             saveData(false);
             renderSLSteel();
-            showToast('သံချောင်းစာရင်းမှ ဖယ်ရှားပြီးပါပြီ');
+            showToast('သံချောင်း Size ဖျက်ပြီးပါပြီ');
         }
 
-        function openAddRebarModal() {
-            const modal = document.getElementById('add-rebar-modal');
-            modal?.classList.remove('hidden');
-            modal?.classList.add('flex');
+        function openRebarModal() {
+            openModal('rebar-modal');
         }
 
-        function closeAddRebarModal() {
-            const modal = document.getElementById('add-rebar-modal');
-            modal?.classList.add('hidden');
-            modal?.classList.remove('flex');
-        }
-
-        function handleAddRebarSubmit(e) {
+        function submitRebarAdd(e) {
             e.preventDefault();
-            const gIdx = Number(document.getElementById('new-rebar-grade')?.value) || 0;
-            const size = (document.getElementById('new-rebar-size')?.value || '').trim();
-            const wt = (document.getElementById('new-rebar-wt')?.value || '—').trim();
-            const barsPerTon = Math.max(1, Number(document.getElementById('new-rebar-bars')?.value) || 1);
-            const normal = Math.max(0, Number(document.getElementById('new-rebar-normal')?.value) || 0);
-            const promo = Math.max(0, Number(document.getElementById('new-rebar-promo')?.value) || 0);
-            if (!size || !slsteelData[gIdx]) return;
-
-            slsteelData[gIdx].rows.push({ size, wt, barsPerTon, normal, promo });
-            syncRebarGradesFromSLSteel();
+            const gIdx = Number(document.getElementById('rebar-add-group').value) || 0;
+            const size = document.getElementById('rebar-add-size').value.trim();
+            const wt = document.getElementById('rebar-add-wt').value.trim() || '—';
+            const barsPerTon = Math.max(0, Number(document.getElementById('rebar-add-bars').value) || 0);
+            const normal = Math.max(0, Number(document.getElementById('rebar-add-normal').value) || 0);
+            const promo = Math.max(0, Number(document.getElementById('rebar-add-promo').value) || 0);
+            if (!size || !slSteelData[gIdx]) return;
+            slSteelData[gIdx].rows.push({ size, wt, barsPerTon, normal, promo });
             saveData(false);
             renderSLSteel();
-            closeAddRebarModal();
+            closeModal('rebar-modal');
             e.target.reset();
-            showToast(`"${size}" သံချောင်းဈေးနှုန်း ထည့်သွင်းပြီးပါပြီ`);
+            showToast(`"${size}" ထည့်သွင်းပြီးပါပြီ`, 'success');
         }
 
-        // --- Hardware Catalog & Cement Brands (View 3) ---
-        function renderAdminCementCard() {
-            const list = document.getElementById('admin-cement-list');
-            if (!list || !isAdmin) return;
+        function renderCementAdmin() {
+            const list = document.getElementById('cement-admin-list');
+            if (!list) return;
             list.innerHTML = cementBrands.map((b, idx) => `
-                <div class="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-slate-50/50">
+                <div class="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <span class="text-sm font-semibold text-slate-800">${escapeHtml(b.name)}</span>
                     <div class="flex items-center gap-2">
-                        <input type="number" min="0" step="any" value="${Number(b.price) || 0}" onchange="updateCementBrandPrice(${idx}, this.value)" class="w-32 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50/50 text-right text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500">
-                        <span class="text-xs text-slate-500">ks / အိတ်</span>
-                        ${cementBrands.length > 1 ? `
-                            <button type="button" onclick="deleteCementBrand(${idx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ဖျက်ရန်">
-                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                            </button>
-                        ` : ''}
+                        <input type="number" min="0" value="${Number(b.price) || 0}" onchange="updateCementBrandPrice(${idx}, this.value)" class="w-28 min-h-[38px] px-2.5 py-1 rounded-lg border border-amber-300 text-right text-sm">
+                        <span class="text-xs text-slate-500">ks</span>
+                        <button type="button" onclick="deleteCementBrand(${idx})" class="min-h-[38px] px-2.5 rounded-lg bg-rose-50 text-rose-600 text-xs hover:bg-rose-100">ဖျက်</button>
                     </div>
                 </div>
             `).join('');
         }
 
-        function updateCementBrandPrice(idx, value) {
+        function updateCementBrandPrice(idx, val) {
             if (!cementBrands[idx]) return;
-            const newPrice = Math.max(0, Number(value) || 0);
-            cementBrands[idx].price = newPrice;
-            items.forEach(it => {
-                if (it.isCement && it.brand === cementBrands[idx].name) {
-                    it.price = newPrice;
-                }
-            });
+            cementBrands[idx].price = Math.max(0, Number(val) || 0);
             saveData(false);
             renderTable();
-            showToast(`"${cementBrands[idx].name}" ဈေးနှုန်း ပြင်ဆင်ပြီးပါပြီ`);
-        }
-
-        function handleAddCementBrand(e) {
-            e.preventDefault();
-            const nameInput = document.getElementById('new-cement-name');
-            const priceInput = document.getElementById('new-cement-price');
-            const name = (nameInput?.value || '').trim();
-            const price = Math.max(0, Number(priceInput?.value) || 0);
-            if (!name) return;
-
-            cementBrands.push({ name, price });
-            saveData(false);
-            renderAdminCementCard();
-            renderTable();
-            if (nameInput) nameInput.value = '';
-            if (priceInput) priceInput.value = '';
-            showToast(`ဘိလပ်မြေ "${name}" ထည့်သွင်းပြီးပါပြီ`);
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                window.lucide.createIcons();
-            }
+            showToast('ဘိလပ်မြေဈေးနှုန်း ပြင်ဆင်ပြီးပါပြီ');
         }
 
         function deleteCementBrand(idx) {
-            if (cementBrands.length <= 1 || !cementBrands[idx]) return;
             cementBrands.splice(idx, 1);
             saveData(false);
-            renderAdminCementCard();
+            renderCementAdmin();
             renderTable();
-            showToast('ဘိလပ်မြေအမျိုးအစား ဖယ်ရှားပြီးပါပြီ');
+            showToast('ဘိလပ်မြေ Brand ဖျက်ပြီးပါပြီ');
+        }
+
+        function openCementModal() {
+            openModal('cement-modal');
+        }
+
+        function submitCementAdd(e) {
+            e.preventDefault();
+            const name = document.getElementById('cement-add-name').value.trim();
+            const price = Math.max(0, Number(document.getElementById('cement-add-price').value) || 0);
+            if (!name) return;
+            cementBrands.push({ name, price });
+            saveData(false);
+            renderCementAdmin();
+            renderTable();
+            closeModal('cement-modal');
+            e.target.reset();
+            showToast(`"${name}" ထည့်သွင်းပြီးပါပြီ`, 'success');
         }
 
         function renderCatalog() {
+            renderCementAdmin();
             const container = document.getElementById('catalog-container');
             if (!container) return;
             const q = (document.getElementById('catalog-search')?.value || '').trim().toLowerCase();
 
-            renderAdminCementCard();
-
-            container.innerHTML = catalogData.map((cat, cIdx) => {
-                const indexedRows = cat.items
-                    .map((it, iIdx) => ({ it, iIdx }))
-                    .filter(({ it }) => !q || it.name.toLowerCase().includes(q) || (it.desc || '').toLowerCase().includes(q));
-                if (!indexedRows.length) return '';
+            container.innerHTML = catalogData.map((cat, gIdx) => {
+                const rows = cat.items.map((it, iIdx) => ({ ...it, iIdx })).filter(it => !q || it.name.toLowerCase().includes(q) || (it.desc || '').toLowerCase().includes(q));
+                if (!rows.length) return '';
                 return `
                     <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
-                        <div class="px-5 py-3 bg-slate-50 border-b border-slate-200 font-bold text-slate-800 text-sm flex items-center justify-between">
-                            <span>${escapeHtml(cat.category)}</span>
-                            ${isAdmin ? '<span class="text-xs font-medium text-amber-700 bg-amber-100 px-2 py-0.5 rounded-lg">Admin Edit</span>' : ''}
-                        </div>
+                        <div class="px-4 sm:px-5 py-3 bg-slate-50 border-b border-slate-200 font-bold text-slate-800 text-sm">${escapeHtml(cat.category)}</div>
                         <div class="divide-y divide-slate-100">
-                            ${indexedRows.map(({ it, iIdx }) => `
-                                <div class="px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            ${rows.map(it => `
+                                <div class="px-4 sm:px-5 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                                     <div>
                                         <div class="text-sm font-semibold text-slate-800">${escapeHtml(it.name)}</div>
                                         <div class="text-xs text-slate-500">${escapeHtml(it.desc || '')} • ယူနစ်: ${escapeHtml(it.unit)}</div>
                                     </div>
-                                    <div class="flex flex-wrap items-center gap-2.5">
-                                        ${isAdmin
-                                            ? `<div class="flex items-center gap-1">
-                                                <input type="number" min="0" step="any" value="${Number(it.price) || 0}" onchange="updateCatalogPrice(${cIdx}, ${iIdx}, this.value)" class="w-32 px-2.5 py-1.5 rounded-lg border border-amber-300 bg-amber-50/50 text-right text-sm font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500">
-                                                <span class="text-xs text-slate-500">ks</span>
-                                               </div>`
-                                            : `<span class="text-sm font-bold text-slate-900">${formatMMK(it.price)}</span>`}
-                                        <button type="button" onclick="addCatalogItem('sec_b1', '${escapeHtml(it.name)}', '${escapeHtml(it.desc || '')}', '${escapeHtml(it.unit)}', ${Number(it.price) || 0})" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition">
-                                            + BOQ ထဲထည့်မည်
-                                        </button>
+                                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                                         ${isAdmin ? `
-                                            <button type="button" onclick="openEditCatalogModal(${cIdx}, ${iIdx})" class="p-1.5 rounded-lg text-slate-500 hover:text-amber-700 hover:bg-amber-50 transition" title="ပြင်ဆင်ရန်">
-                                                <i data-lucide="pencil" class="w-4 h-4"></i>
-                                            </button>
-                                            <button type="button" onclick="deleteCatalogItem(${cIdx}, ${iIdx})" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition" title="ဖျက်ရန်">
-                                                <i data-lucide="trash-2" class="w-4 h-4"></i>
-                                            </button>
-                                        ` : ''}
+                                            <input type="number" min="0" value="${Number(it.price) || 0}" onchange="updateCatalogPrice(${gIdx}, ${it.iIdx}, this.value)" class="w-28 min-h-[38px] px-2.5 py-1 rounded-lg border border-amber-300 text-right text-sm font-bold">
+                                            <button type="button" onclick="openCatalogModal(${gIdx}, ${it.iIdx})" class="min-h-[38px] px-2.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 text-xs">ပြင်</button>
+                                            <button type="button" onclick="deleteCatalogItem(${gIdx}, ${it.iIdx})" class="min-h-[38px] px-2.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200 text-xs">ဖျက်</button>
+                                        ` : `<span class="text-sm font-bold text-slate-900">${formatMMK(it.price)}</span>`}
+                                        <button type="button" onclick="addCatalogItem('sec_b1', '${escapeHtml(it.name)}', '${escapeHtml(it.desc || '')}', '${escapeHtml(it.unit)}', ${Number(it.price) || 0})" class="min-h-[38px] px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-medium transition">+ BOQ ထဲထည့်မည်</button>
                                     </div>
                                 </div>
                             `).join('')}
@@ -1415,125 +1212,73 @@
                     </div>
                 `;
             }).join('');
-
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                window.lucide.createIcons();
-            }
         }
 
-        function updateCatalogPrice(cIdx, iIdx, value) {
-            if (!catalogData[cIdx] || !catalogData[cIdx].items[iIdx]) return;
-            catalogData[cIdx].items[iIdx].price = Math.max(0, Number(value) || 0);
+        function updateCatalogPrice(gIdx, iIdx, val) {
+            if (!catalogData[gIdx]?.items?.[iIdx]) return;
+            catalogData[gIdx].items[iIdx].price = Math.max(0, Number(val) || 0);
             saveData(false);
-            showToast('ဈေးကွက်ပေါက်ဈေး ပြင်ဆင်ပြီးပါပြီ');
+            showToast('ဈေးနှုန်း ပြင်ဆင်ပြီးပါပြီ');
         }
 
-        function deleteCatalogItem(cIdx, iIdx) {
-            if (!catalogData[cIdx]) return;
-            catalogData[cIdx].items.splice(iIdx, 1);
-            if (catalogData[cIdx].items.length === 0) {
-                catalogData.splice(cIdx, 1);
-            }
+        function deleteCatalogItem(gIdx, iIdx) {
+            if (!catalogData[gIdx]?.items) return;
+            catalogData[gIdx].items.splice(iIdx, 1);
             saveData(false);
             renderCatalog();
-            showToast('စာရင်းမှ ဖယ်ရှားပြီးပါပြီ');
+            showToast('ပစ္စည်း ဖျက်ပြီးပါပြီ');
         }
 
-        function populateCategorySelect() {
-            const select = document.getElementById('new-cat-select');
-            if (!select) return;
-            select.innerHTML = catalogData.map((c, idx) => `<option value="${idx}">${escapeHtml(c.category)}</option>`).join('') +
-                `<option value="__new__">+ Category အသစ်ဖန်တီးမည်</option>`;
-            toggleNewCategoryInput(select.value);
-        }
-
-        function toggleNewCategoryInput(val) {
-            const wrapper = document.getElementById('new-cat-name-wrapper');
-            if (val === '__new__') {
-                wrapper?.classList.remove('hidden');
+        function openCatalogModal(gIdx = -1, iIdx = -1) {
+            const dl = document.getElementById('cat-list');
+            if (dl) dl.innerHTML = catalogData.map(c => `<option value="${escapeHtml(c.category)}">`).join('');
+            document.getElementById('cat-edit-gidx').value = gIdx;
+            document.getElementById('cat-edit-iidx').value = iIdx;
+            const title = document.getElementById('catalog-modal-title');
+            if (gIdx >= 0 && iIdx >= 0 && catalogData[gIdx]?.items?.[iIdx]) {
+                const it = catalogData[gIdx].items[iIdx];
+                if (title) title.textContent = 'ပစ္စည်း ပြင်ဆင်ရန်';
+                document.getElementById('cat-input-category').value = catalogData[gIdx].category;
+                document.getElementById('cat-input-name').value = it.name;
+                document.getElementById('cat-input-desc').value = it.desc || '';
+                document.getElementById('cat-input-unit').value = it.unit;
+                document.getElementById('cat-input-price').value = it.price;
             } else {
-                wrapper?.classList.add('hidden');
+                if (title) title.textContent = 'ဈေးကွက်ပေါက်ဈေး ပစ္စည်းအသစ်';
+                document.getElementById('cat-input-category').value = '';
+                document.getElementById('cat-input-name').value = '';
+                document.getElementById('cat-input-desc').value = '';
+                document.getElementById('cat-input-unit').value = 'ချောင်း';
+                document.getElementById('cat-input-price').value = 0;
             }
+            openModal('catalog-modal');
         }
 
-        function openAddCatalogModal() {
-            document.getElementById('catalog-modal-title').textContent = 'ပစ္စည်းဈေးနှုန်း အသစ်ထည့်ရန် (Admin)';
-            document.getElementById('catalog-modal-submit').textContent = 'ထည့်သွင်းမည်';
-            document.getElementById('edit-cat-idx').value = '';
-            document.getElementById('edit-item-idx').value = '';
-            document.getElementById('cat-select-wrapper').classList.remove('hidden');
-            document.getElementById('cat-item-name').value = '';
-            document.getElementById('cat-item-desc').value = '';
-            document.getElementById('cat-item-unit').value = 'ချောင်း';
-            document.getElementById('cat-item-price').value = '0';
-            document.getElementById('new-cat-name').value = '';
-            populateCategorySelect();
-
-            const modal = document.getElementById('catalog-item-modal');
-            modal?.classList.remove('hidden');
-            modal?.classList.add('flex');
-        }
-
-        function openEditCatalogModal(cIdx, iIdx) {
-            const item = catalogData[cIdx]?.items[iIdx];
-            if (!item) return;
-            document.getElementById('catalog-modal-title').textContent = 'ပစ္စည်းအချက်အလက် ပြင်ဆင်ရန် (Admin)';
-            document.getElementById('catalog-modal-submit').textContent = 'သိမ်းဆည်းမည်';
-            document.getElementById('edit-cat-idx').value = String(cIdx);
-            document.getElementById('edit-item-idx').value = String(iIdx);
-            document.getElementById('cat-select-wrapper').classList.add('hidden');
-            document.getElementById('new-cat-name-wrapper').classList.add('hidden');
-            document.getElementById('cat-item-name').value = item.name;
-            document.getElementById('cat-item-desc').value = item.desc || '';
-            document.getElementById('cat-item-unit').value = item.unit;
-            document.getElementById('cat-item-price').value = item.price;
-
-            const modal = document.getElementById('catalog-item-modal');
-            modal?.classList.remove('hidden');
-            modal?.classList.add('flex');
-        }
-
-        function closeCatalogModal() {
-            const modal = document.getElementById('catalog-item-modal');
-            modal?.classList.add('hidden');
-            modal?.classList.remove('flex');
-        }
-
-        function handleCatalogModalSubmit(e) {
+        function submitCatalogForm(e) {
             e.preventDefault();
-            const editCIdx = document.getElementById('edit-cat-idx').value;
-            const editIIdx = document.getElementById('edit-item-idx').value;
-            const name = (document.getElementById('cat-item-name').value || '').trim();
-            const desc = (document.getElementById('cat-item-desc').value || '').trim();
-            const unit = (document.getElementById('cat-item-unit').value || 'ခု').trim();
-            const price = Math.max(0, Number(document.getElementById('cat-item-price').value) || 0);
-            if (!name) return;
+            const gIdx = Number(document.getElementById('cat-edit-gidx').value);
+            const iIdx = Number(document.getElementById('cat-edit-iidx').value);
+            const category = document.getElementById('cat-input-category').value.trim();
+            const name = document.getElementById('cat-input-name').value.trim();
+            const desc = document.getElementById('cat-input-desc').value.trim();
+            const unit = document.getElementById('cat-input-unit').value.trim();
+            const price = Math.max(0, Number(document.getElementById('cat-input-price').value) || 0);
+            if (!category || !name) return;
 
-            if (editCIdx !== '' && editIIdx !== '') {
-                const c = Number(editCIdx);
-                const i = Number(editIIdx);
-                if (catalogData[c]?.items[i]) {
-                    catalogData[c].items[i] = { name, desc, unit, price };
-                    showToast(`"${name}" ပြင်ဆင်ပြီးပါပြီ`);
-                }
+            if (gIdx >= 0 && iIdx >= 0 && catalogData[gIdx]?.items?.[iIdx]) {
+                catalogData[gIdx].items[iIdx] = { name, desc, unit, price };
             } else {
-                const catVal = document.getElementById('new-cat-select').value;
-                if (catVal === '__new__') {
-                    const newCatName = (document.getElementById('new-cat-name').value || '').trim() || 'အခြားပစ္စည်းများ';
-                    catalogData.push({ category: newCatName, items: [{ name, desc, unit, price }] });
-                } else {
-                    const cIdx = Number(catVal) || 0;
-                    if (!catalogData[cIdx]) {
-                        catalogData.push({ category: 'အခြားပစ္စည်းများ', items: [] });
-                    }
-                    catalogData[cIdx].items.push({ name, desc, unit, price });
+                let targetGroup = catalogData.find(c => c.category === category);
+                if (!targetGroup) {
+                    targetGroup = { category, items: [] };
+                    catalogData.push(targetGroup);
                 }
-                showToast(`"${name}" ထည့်သွင်းပြီးပါပြီ`);
+                targetGroup.items.push({ name, desc, unit, price });
             }
-
             saveData(false);
             renderCatalog();
-            closeCatalogModal();
+            closeModal('catalog-modal');
+            showToast(`"${name}" သိမ်းဆည်းပြီးပါပြီ`, 'success');
         }
 
         function addCatalogItem(section, name, desc, unit, price) {
@@ -1552,14 +1297,106 @@
             showToast(`"${name}" ကို BOQ ထဲထည့်ပြီးပါပြီ`);
         }
 
+        function openAddModal() {
+            openModal('add-modal');
+        }
+
+        function handleAddItemSubmit(e) {
+            e.preventDefault();
+            const section = document.getElementById('new-item-section')?.value || 'sec_b1';
+            const name = (document.getElementById('new-item-name')?.value || '').trim();
+            const desc = (document.getElementById('new-item-desc')?.value || '').trim();
+            const unit = (document.getElementById('new-item-unit')?.value || 'ခု').trim();
+            const qty = Math.max(0, Number(document.getElementById('new-item-qty')?.value) || 0);
+            const price = Math.max(0, Number(document.getElementById('new-item-price')?.value) || 0);
+            if (!name) return;
+
+            items.push({
+                id: `custom_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+                section, name, desc, unit, qty, price
+            });
+            saveData(false);
+            renderTable();
+            closeModal('add-modal');
+            e.target.reset();
+            showToast(`"${name}" ကို ထည့်သွင်းပြီးပါပြီ`);
+        }
+
+        function openResetModal() {
+            openModal('reset-modal');
+        }
+
+        function confirmReset() {
+            applyPayload(null);
+            currentRebarGrade = 'hrb500_normal';
+            const select = document.getElementById('rebar-grade-select');
+            if (select) select.value = currentRebarGrade;
+            saveData(true);
+            renderAll();
+            closeModal('reset-modal');
+            showToast('မူလဈေးကွက်ပေါက်ဈေးများအတိုင်း ပြန်ထားပြီးပါပြီ');
+        }
+
+        function sanitizeCsvCell(val) {
+            const str = String(val ?? '');
+            const neutralized = /^[=+\-@\t\r]/.test(str) ? `'${str}` : str;
+            return `"${neutralized.replace(/"/g, '""')}"`;
+        }
+
+        function exportCSV() {
+            const headers = ['အပိုင်း', 'စဉ်', 'ပစ္စည်းအမည်', 'အသေးစိတ်', 'ယူနစ်', 'အရေအတွက်', 'တစ်ယူနစ်ဈေး (MMK)', 'သင့်ငွေ (MMK)'];
+            const lines = ['\uFEFF' + headers.map(sanitizeCsvCell).join(',')];
+
+            let grandTotal = 0;
+            SECTIONS.forEach(sec => {
+                getItemsForSection(sec.id).forEach((it, idx) => {
+                    const lineTotal = (Number(it.qty) || 0) * (Number(it.price) || 0);
+                    grandTotal += lineTotal;
+                    lines.push([sec.title, idx + 1, it.name, it.desc || '', it.unit, Number(it.qty) || 0, Number(it.price) || 0, lineTotal].map(sanitizeCsvCell).join(','));
+                });
+            });
+            lines.push(['', '', '', '', '', '', 'စုစုပေါင်း (Grand Total)', grandTotal].map(sanitizeCsvCell).join(','));
+
+            const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = '30x60_RC_House_BOQ_ZTLARCH_Market_2026.csv';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('Excel (CSV) ဖိုင် ဒေါင်းလုဒ်ဆွဲပြီးပါပြီ');
+        }
+
+        function switchMainTab(tab) {
+            const views = { boq: 'view-boq', slsteel: 'view-slsteel', catalog: 'view-catalog' };
+            Object.entries(views).forEach(([key, id]) => {
+                document.getElementById(id)?.classList.toggle('hidden', key !== tab);
+                const btn = document.getElementById(`main-tab-${key}`);
+                if (btn) {
+                    btn.className = key === tab
+                        ? 'min-h-[40px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-blue-500 text-blue-400 whitespace-nowrap transition shrink-0'
+                        : 'min-h-[40px] px-3.5 sm:px-4 py-2 text-xs sm:text-sm font-semibold border-b-2 border-transparent text-slate-400 hover:text-slate-200 whitespace-nowrap transition shrink-0';
+                }
+            });
+            if (tab === 'slsteel') renderSLSteel();
+            if (tab === 'catalog') renderCatalog();
+        }
+
+        function renderAll() {
+            renderTable();
+            renderSLSteel();
+            renderCatalog();
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const printDate = document.getElementById('print-date');
             if (printDate) printDate.textContent = new Date().toLocaleDateString('en-GB');
-            loadState();
-            renderTable();
-            if (window.lucide && typeof window.lucide.createIcons === 'function') {
-                window.lucide.createIcons();
-            }
+            loadLocalState();
+            renderAll();
+            if (window.lucide?.createIcons) window.lucide.createIcons();
+            loadFromFirebase();
         });
     </script>
 </body>
